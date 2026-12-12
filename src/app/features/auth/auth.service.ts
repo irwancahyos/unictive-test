@@ -40,12 +40,14 @@ export class AuthService {
   private readonly http = inject(HttpClient);
   private readonly session = signal<Session | null>(readSession());
   private readonly expiryTick = signal(0);
+  private readonly sessionRevision = signal(0);
   private expiryTimer: ReturnType<typeof setTimeout> | null = null;
   readonly isAuthenticated = computed(() => {
     this.expiryTick();
     return this.accessToken !== null;
   });
   readonly accountEmail = computed(() => this.isAuthenticated() ? this.session()?.email ?? null : null);
+  readonly sessionIdentity = computed(() => this.isAuthenticated() ? `${this.sessionRevision()}:${this.session()?.accessToken}` : null);
 
   constructor() {
     this.scheduleExpiry();
@@ -81,6 +83,7 @@ export class AuthService {
         expiresAt: Date.now() + expires_in * 1000,
         email,
       };
+      this.sessionRevision.update((revision) => revision + 1);
       this.session.set(session);
       this.scheduleExpiry();
       try {
@@ -96,6 +99,7 @@ export class AuthService {
   logout(): void {
     if (this.expiryTimer) clearTimeout(this.expiryTimer);
     this.expiryTimer = null;
+    this.sessionRevision.update((revision) => revision + 1);
     this.session.set(null);
     try {
       localStorage.removeItem(sessionKey);
