@@ -46,11 +46,22 @@ Add screenshots of the running application here when available. These are **slot
 
 ### Desktop
 
-<!-- Add desktop login, home, all-products and product-detail screenshots here. Example: ![Desktop home](docs/images/desktop-home.png) -->
+<img width="1508" height="794" alt="image" src="https://github.com/user-attachments/assets/810810c2-c4d8-4b61-ad9d-459dbde90ef4" />
+<img width="1504" height="773" alt="image" src="https://github.com/user-attachments/assets/aee2e419-9702-42f6-b7c7-5c089a5b35c9" />
+<img width="1505" height="725" alt="image" src="https://github.com/user-attachments/assets/7ed41ff9-67d1-4e8b-9126-909f35bd44eb" />
+<img width="1510" height="793" alt="image" src="https://github.com/user-attachments/assets/e9712543-bb23-42c3-891d-10c0b18c8256" />
+<img width="1510" height="795" alt="image" src="https://github.com/user-attachments/assets/ef0af0f9-4a5c-45ea-bd50-b2682c7c7a55" />
+
 
 ### Mobile
+<img width="433" height="710" alt="image" src="https://github.com/user-attachments/assets/4e15dda4-8247-41e0-8f1d-0870bb2c4477" />
+<img width="599" height="678" alt="image" src="https://github.com/user-attachments/assets/8254f1a2-3719-4918-b401-634f5eace733" />
+<img width="654" height="772" alt="image" src="https://github.com/user-attachments/assets/ad363166-a373-4b0e-ba92-eaf31a7ad346" />
+<img width="497" height="731" alt="image" src="https://github.com/user-attachments/assets/ae50a514-b315-4e8b-a4fb-b98a1269d3c3" />
 
-<!-- Add mobile login, home, navigation and product-detail screenshots here. Example: ![Mobile home](docs/images/mobile-home.png) -->
+
+
+
 
 ## Verification boundaries
 
