@@ -1,0 +1,113 @@
+<main class="mx-auto w-full max-w-7xl px-5 py-7 md:px-8 md:py-10 lg:px-10">
+  <nav aria-label="Breadcrumb" class="mb-8 flex items-center gap-2 text-sm text-slate-500">
+    <a routerLink="/home" class="hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-blue-600">Home</a>
+    <span aria-hidden="true">›</span><span>Products</span>
+    @if (product(); as item) { <span aria-hidden="true">›</span><span class="truncate text-slate-900">{{ item.title }}</span> }
+  </nav>
+  @if (state() === 'loading') {
+    <div role="status" aria-label="Loading product" class="flex items-center justify-center rounded-xl bg-slate-50 px-6 py-12"><img src="/image/shopease-loading.webp" alt="" class="h-14 w-14 animate-pulse object-contain motion-reduce:animate-none" /></div>
+  } @else if (state() !== 'ready') {
+    <section class="rounded-xl bg-slate-50 px-6 py-12 text-center">
+      <h1 class="text-xl font-semibold text-slate-900">{{ state() === 'invalid' ? 'Invalid product' : state() === 'missing' ? 'Product not found' : 'Unable to load product' }}</h1>
+      <p class="mt-3 text-slate-600">{{ state() === 'error' ? 'Check your connection and try again.' : 'Return to the catalog to browse available products.' }}</p>
+      <a routerLink="/home" class="mt-5 inline-block rounded-md bg-blue-600 px-5 py-2.5 text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Back to home</a>
+    </section>
+  } @else if (product(); as item) {
+    <div class="grid gap-8 md:grid-cols-2 md:gap-10 lg:gap-14">
+      <div aria-label="Product images" class="flex min-w-0 flex-col-reverse gap-3 sm:flex-row">
+        @if (galleryImages().length) {
+          <div class="flex shrink-0 gap-2 overflow-x-auto sm:flex-col">
+            @for (image of galleryImages(); track image.image_url; let index = $index) {
+              <button type="button" [attr.aria-label]="'Show image ' + (index + 1) + ' of ' + galleryImages().length" [attr.aria-pressed]="currentImage()?.image_url === image.image_url" (click)="selectedImageIndex.set(index)" class="flex h-16 w-16 shrink-0 cursor-pointer items-center justify-center overflow-hidden rounded-lg border-2 bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:h-20 sm:w-20" [class.border-blue-600]="currentImage()?.image_url === image.image_url" [class.border-transparent]="currentImage()?.image_url !== image.image_url">
+                <app-loading-image [src]="image.image_url" [alt]="item.title + ' ' + image.label + ' thumbnail'" />
+              </button>
+            }
+          </div>
+        }
+        <div class="flex aspect-square min-w-0 flex-1 items-center justify-center overflow-hidden rounded-xl bg-slate-100">
+          @if (currentImage(); as image) {
+            <app-loading-image data-main-image [src]="image.image_url" [alt]="item.title + ' ' + image.label" />
+          } @else {
+            <span class="text-sm text-slate-500">Image unavailable</span>
+          }
+        </div>
+      </div>
+      <div class="min-w-0 md:pt-2">
+        <h1 class="text-2xl font-semibold tracking-tight text-slate-900 md:text-3xl">{{ item.title }}</h1>
+        <p class="mt-3 text-2xl font-bold text-blue-600">{{ formatPrice(item.price) }}</p>
+        <app-product-rating [rating]="item.rating ?? null" [count]="item.review_count ?? 0" />
+        <p class="mt-6 whitespace-pre-line text-sm leading-7 text-slate-600">{{ item.description || 'No description available.' }}</p>
+        @if (colors().length) {
+          <section aria-label="Available colors" class="mt-8">
+            <h2 class="text-sm font-semibold text-slate-900">Color</h2>
+            <div class="mt-3 flex flex-wrap items-start gap-3">
+              @for (color of colors(); track color.key) {
+                <button type="button" [attr.aria-label]="'Select color ' + (color.key[0].toUpperCase() + color.key.slice(1).replaceAll('-', ' '))" [attr.aria-pressed]="(selectedColor() ?? colors()[0].key) === color.key" (click)="selectColor(color.key)" class="flex w-12 cursor-pointer flex-col items-center gap-1 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+                  <app-loading-image [src]="color.image_url" [alt]="''" class="h-10 w-10 rounded-lg bg-slate-100 shadow-sm" />
+                  <span data-active-indicator aria-hidden="true" class="h-0.5 w-5 rounded-full" [class.bg-blue-600]="(selectedColor() ?? colors()[0].key) === color.key" [class.bg-transparent]="(selectedColor() ?? colors()[0].key) !== color.key"></span>
+                  <span class="text-center text-xs text-slate-600">{{ color.key[0].toUpperCase() + color.key.slice(1).replaceAll('-', ' ') }}</span>
+                </button>
+              }
+            </div>
+            <p class="mt-2 text-xs text-slate-500">Color selection changes photos only; purchasing by color is not available.</p>
+          </section>
+        }
+        <div class="mt-7">
+          <p class="mb-2 text-sm font-semibold text-slate-900">Quantity</p>
+          <div class="flex w-full items-center divide-x divide-slate-200 overflow-hidden rounded-md border border-slate-200 bg-white sm:inline-flex sm:w-auto">
+            <button type="button" aria-label="Decrease quantity" [disabled]="quantity() <= 1" (click)="changeQuantity(-1)" class="flex h-10 min-w-10 flex-1 items-center justify-center text-lg text-slate-700 disabled:cursor-not-allowed disabled:text-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600 sm:flex-none">−</button>
+            <output aria-label="Quantity" class="flex h-10 min-w-0 flex-1 items-center justify-center text-center text-sm font-medium text-slate-900 sm:min-w-12 sm:flex-none">{{ quantity() }}</output>
+            <button type="button" aria-label="Increase quantity" [disabled]="quantity() >= 99" (click)="changeQuantity(1)" class="flex h-10 min-w-10 flex-1 items-center justify-center text-lg text-slate-700 disabled:cursor-not-allowed disabled:text-slate-400 focus-visible:outline-2 focus-visible:outline-blue-600 sm:flex-none">+</button>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-col gap-3 2xl:flex-row">
+          <button type="button" aria-label="Add to cart" disabled class="flex min-h-12 w-full items-center justify-center gap-2 rounded-md bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white cursor-not-allowed 2xl:flex-1">
+            <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 3h2l2.2 12h12.5l2-9H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+            Add to Cart
+          </button>
+          <button type="button" [attr.aria-label]="wishlistSelected() ? 'Remove from wishlist' : 'Add to wishlist'" [attr.aria-pressed]="wishlistSelected()" (click)="wishlistSelected.set(!wishlistSelected())" class="flex min-h-12 w-full cursor-pointer items-center justify-center gap-2 rounded-md border border-blue-600 px-5 py-2.5 text-sm font-semibold hover:bg-blue-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 2xl:flex-1" [class.text-blue-600]="!wishlistSelected()" [class.text-red-600]="wishlistSelected()">
+            <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" [attr.fill]="wishlistSelected() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+            {{ wishlistSelected() ? 'Remove from Wishlist' : 'Add to Wishlist' }}
+          </button>
+        </div>
+        <p class="mt-2 text-xs text-slate-500">Cart is not available yet. Wishlist selection is temporary and is not saved.</p>
+      </div>
+    </div>
+    <section aria-label="Product information" class="mt-12 rounded-xl border border-slate-200 bg-white shadow-sm">
+      <div role="tablist" aria-label="Product information tabs" class="flex gap-1 overflow-x-auto border-b border-slate-200 px-3 sm:gap-4 sm:px-5">
+        @for (tab of tabs; track tab) {
+          <button type="button" role="tab" [attr.aria-label]="tab" [attr.aria-selected]="activeTab() === tab" [attr.tabindex]="activeTab() === tab ? 0 : -1" (click)="activeTab.set(tab)" (keydown)="onTabKeydown($event, tab)" class="shrink-0 cursor-pointer border-b-2 px-3 py-4 text-sm font-medium focus-visible:outline-2 focus-visible:outline-blue-600" [class.border-blue-600]="activeTab() === tab" [class.text-blue-600]="activeTab() === tab" [class.border-transparent]="activeTab() !== tab" [class.text-slate-600]="activeTab() !== tab">{{ tab }}@if (tab === 'Reviews' && item.review_count) { ({{ item.review_count }}) }</button>
+        }
+      </div>
+      <div role="tabpanel" class="p-5 text-sm leading-7 text-slate-700 sm:p-7">
+        @switch (activeTab()) {
+          @case ('Description') { <p class="whitespace-pre-line">{{ item.description || 'No description available.' }}</p> }
+          @case ('Specifications') {
+            @if (specificationEntries().length) {
+              <dl class="grid gap-x-5 gap-y-3 sm:grid-cols-[minmax(0,180px)_1fr]">
+                @for (entry of specificationEntries(); track entry[0]) {
+                  <dt class="font-semibold text-slate-900">{{ entry[0] }}</dt><dd class="min-w-0 break-words">{{ entry[1] }}</dd>
+                }
+              </dl>
+            } @else { <p>No specifications available.</p> }
+          }
+          @case ('Reviews') {
+            @if (reviewError()) { <p role="alert">Unable to load reviews right now.</p> }
+            @else if (reviews().length) {
+              <p class="mb-4 text-xs font-semibold uppercase tracking-wide text-slate-500">Demo reviews · read only</p>
+              <ul class="divide-y divide-slate-200">
+                @for (review of reviews(); track review.id) {
+                  <li class="py-4 first:pt-0">
+                    <p class="font-semibold text-slate-900">{{ review.author_name }}</p>
+                    <p class="text-amber-600" [attr.aria-label]="review.rating + ' out of 5 stars'">{{ review.rating }} / 5 ★</p>
+                    <p class="mt-1 whitespace-pre-line">{{ review.comment }}</p>
+                  </li>
+                }
+              </ul>
+            } @else { <p>No reviews available yet.</p> }
+          }
+        }
+      </div>
+    </section>
+  }
+</main>
