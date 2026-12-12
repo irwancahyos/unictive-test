@@ -3,8 +3,11 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { provideRouter, Router, RouterOutlet } from '@angular/router';
 import { Component } from '@angular/core';
+import { vi } from 'vitest';
 import { AuthService } from '../auth/auth.service';
 import { supabaseConfig } from '../../core/supabase.config';
+import { WishlistService } from './wishlist.service';
+import { CartService } from '../cart/cart.service';
 import { routes } from '../../app.routes';
 
 @Component({ imports: [RouterOutlet], template: '<router-outlet />' })
@@ -28,11 +31,15 @@ describe('ProductDetailPage', () => {
     TestBed.inject(AuthService).logout();
   });
 
-  function signIn() {
+  function signIn(loadCart = true) {
     TestBed.inject(AuthService).login('demo@example.com', 'password', false).subscribe();
     http.expectOne(`${supabaseConfig.url}/auth/v1/token?grant_type=password`).flush({
       access_token: 'access', refresh_token: 'refresh', expires_in: 3600,
     });
+    TestBed.inject(WishlistService).ensureLoaded();
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_wishlist?select=product_id`).flush([]);
+    TestBed.inject(CartService).ensureLoaded();
+    if (loadCart) http.expectOne((req) => req.url.endsWith('/cart_items') && req.method === 'GET').flush([]);
   }
 
   function flushMedia(productId: number, images: object[] = []) {
@@ -199,8 +206,8 @@ describe('ProductDetailPage', () => {
     expect(root.querySelector('[data-main-image] img:not([src="/image/shopease-loading.webp"])')?.getAttribute('src')).toBe('https://example.com/original-main.webp');
   });
 
-  it('keeps the quantity within 1–99 and disables cart without a cart backend', async () => {
-    signIn();
+  it('keeps the quantity within 1–99 and adds the selected quantity to the account cart', async () => {
+    signIn(false);
     const fixture = TestBed.createComponent(TestHost);
     fixture.detectChanges();
     await TestBed.inject(Router).navigateByUrl('/products/7');
@@ -220,7 +227,7 @@ describe('ProductDetailPage', () => {
     expect(decrease.disabled).toBe(true);
     const stepper = decrease.parentElement!;
     expect(stepper.classList.contains('divide-x')).toBe(true);
-    expect(stepper.classList.contains('border-slate-200')).toBe(true);
+    expect(stepper.classList.contains('border-line')).toBe(true);
     expect(stepper.classList.contains('w-full')).toBe(true);
     expect(stepper.classList.contains('sm:w-auto')).toBe(true);
     expect(decrease.classList.contains('flex-1')).toBe(true);
@@ -238,22 +245,72 @@ describe('ProductDetailPage', () => {
     expect(count()).toBe('99');
     expect(increase.disabled).toBe(true);
     expect(root.querySelector<HTMLButtonElement>('button[aria-label="Add to cart"]')?.disabled).toBe(true);
-    expect(root.textContent).toContain('Cart is not available yet.');
+    TestBed.inject(CartService).ensureLoaded();
+    http.expectOne((req) => req.url.endsWith('/cart_items') && req.method === 'GET').flush([]);
+    fixture.detectChanges();
+    const add = root.querySelector<HTMLButtonElement>('button[aria-label="Add to cart"]')!;
+    expect(add.disabled).toBe(false);
+    add.click();
+    const request = http.expectOne((req) => req.url.endsWith('/cart_items') && req.method === 'POST');
+    expect(request.request.body).toEqual({ product_id: 7, quantity: 99 });
+    fixture.detectChanges();
+    expect(add.disabled).toBe(true);
+    request.flush([{ product_id: 7, quantity: 99, products: { id: 7, title: 'Urban Backpack', price: 79.99, image_url: null } }]);
+    fixture.detectChanges();
+    expect(root.textContent).toContain('Added to cart');
     const actions = root.querySelector<HTMLButtonElement>('button[aria-label="Add to cart"]')!.parentElement!;
     expect(actions.classList.contains('flex-col')).toBe(true);
     expect(actions.classList.contains('2xl:flex-row')).toBe(true);
     expect(actions.classList.contains('sm:flex-row')).toBe(false);
     const cart = root.querySelector<HTMLButtonElement>('button[aria-label="Add to cart"]')!;
-    expect(cart.classList.contains('bg-blue-600')).toBe(true);
-    expect(cart.classList.contains('text-white')).toBe(true);
+    expect(cart.classList.contains('bg-primary')).toBe(true);
+    expect(cart.classList.contains('text-on-color')).toBe(true);
     expect(cart.classList.contains('opacity-70')).toBe(false);
     expect(cart.querySelector('svg')).not.toBeNull();
     const wishlist = root.querySelector<HTMLButtonElement>('button[aria-label="Add to wishlist"]')!;
-    expect(wishlist.classList.contains('border-blue-600')).toBe(true);
-    expect(wishlist.classList.contains('text-blue-600')).toBe(true);
+    expect(wishlist.classList.contains('border-primary')).toBe(true);
+    expect(wishlist.classList.contains('text-primary')).toBe(true);
   });
 
-  it('toggles detail wishlist locally and resets on a different product', async () => {
+  it('starts the cart flight only after a confirmed detail add', async () => {
+    signIn();
+    const fixture = TestBed.createComponent(TestHost);
+    fixture.detectChanges();
+    await TestBed.inject(Router).navigateByUrl('/products/7');
+    http.expectOne(`${supabaseConfig.url}/rest/v1/products?select=*&id=eq.7`).flush([{ id: 7, title: 'Bag', price: 19, image_url: 'https://example.com/bag.webp' }]);
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_reviews?select=*&product_id=eq.7&order=created_at.desc`).flush([]);
+    flushMedia(7);
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    const source = root.querySelector<HTMLElement>('[data-cart-flight-source]')!;
+    expect(source).not.toBeNull();
+    source.getBoundingClientRect = () => ({ left: 20, top: 200, width: 200, height: 200, right: 220, bottom: 400, x: 20, y: 200, toJSON: () => ({}) });
+    const cart = document.createElement('a');
+    cart.dataset['cartTarget'] = '';
+    cart.getClientRects = () => ({ length: 1 }) as DOMRectList;
+    cart.getBoundingClientRect = () => ({ left: 600, top: 20, width: 44, height: 44, right: 644, bottom: 64, x: 600, y: 20, toJSON: () => ({}) });
+    document.body.append(cart);
+    const animate = vi.fn(() => ({ onfinish: null, oncancel: null }) as unknown as Animation);
+    const originalAnimate = HTMLElement.prototype.animate;
+    HTMLElement.prototype.animate = animate;
+    const originalMatchMedia = window.matchMedia;
+    window.matchMedia = () => ({ matches: false }) as MediaQueryList;
+    try {
+      root.querySelector<HTMLButtonElement>('button[aria-label="Add to cart"]')!.click();
+      expect(document.querySelector('[data-cart-flight]')).toBeNull();
+      http.expectOne((request) => request.url.endsWith('/cart_items') && request.method === 'POST')
+        .flush([{ product_id: 7, quantity: 1, products: { id: 7, title: 'Bag', price: 19, image_url: 'https://example.com/bag.webp' } }]);
+      expect(document.querySelector('[data-cart-flight] img')?.getAttribute('src')).toBe('https://example.com/bag.webp');
+      expect(animate).toHaveBeenCalledOnce();
+    } finally {
+      document.querySelector('[data-cart-flight]')?.remove();
+      cart.remove();
+      HTMLElement.prototype.animate = originalAnimate;
+      window.matchMedia = originalMatchMedia;
+    }
+  });
+
+  it('persists detail wishlist and shows the same saved state across product routes', async () => {
     signIn();
     const fixture = TestBed.createComponent(TestHost);
     fixture.detectChanges();
@@ -265,12 +322,17 @@ describe('ProductDetailPage', () => {
     http.expectOne(`${supabaseConfig.url}/rest/v1/product_reviews?select=*&product_id=eq.7&order=created_at.desc`).flush([]);
     flushMedia(7);
     fixture.detectChanges();
+    fixture.detectChanges();
     let button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="Add to wishlist"]')!;
     expect(button.getAttribute('aria-pressed')).toBe('false');
     button.click();
     fixture.detectChanges();
+    expect(button.disabled).toBe(true);
+    expect(button.getAttribute('aria-pressed')).toBe('false');
+    http.expectOne((req) => req.url.endsWith('/product_wishlist') && req.method === 'POST').flush(null);
+    fixture.detectChanges();
     expect(button.getAttribute('aria-pressed')).toBe('true');
-    expect(button.classList.contains('text-red-600')).toBe(true);
+    expect(button.classList.contains('text-error')).toBe(true);
     await TestBed.inject(Router).navigateByUrl('/products/8');
     http.expectOne(`${supabaseConfig.url}/rest/v1/products?select=*&id=eq.8`).flush([{
       id: 8, title: 'Minimalist Watch', price: 59.99, description: 'Watch.',
@@ -281,6 +343,12 @@ describe('ProductDetailPage', () => {
     fixture.detectChanges();
     button = (fixture.nativeElement as HTMLElement).querySelector<HTMLButtonElement>('button[aria-label="Add to wishlist"]')!;
     expect(button.getAttribute('aria-pressed')).toBe('false');
+    await TestBed.inject(Router).navigateByUrl('/products/7');
+    http.expectOne(`${supabaseConfig.url}/rest/v1/products?select=*&id=eq.7`).flush([{ id: 7, title: 'Urban Backpack', price: 79.99, image_url: null }]);
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_reviews?select=*&product_id=eq.7&order=created_at.desc`).flush([]);
+    flushMedia(7);
+    fixture.detectChanges();
+    expect((fixture.nativeElement as HTMLElement).querySelector('button[aria-label="Remove from wishlist"]')?.getAttribute('aria-pressed')).toBe('true');
   });
 
   it('does not request product data for invalid IDs', async () => {

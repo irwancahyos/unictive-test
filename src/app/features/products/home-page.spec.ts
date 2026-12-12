@@ -28,6 +28,7 @@ describe('HomePage', () => {
   });
 
   afterEach(() => {
+    http.match((req) => req.url.endsWith('/product_wishlist') && req.method === 'GET').forEach((request) => request.flush([]));
     http.verify();
     TestBed.inject(AuthService).logout();
   });
@@ -78,7 +79,7 @@ describe('HomePage', () => {
   it('uses the requested solid RGB(210, 224, 241) banner background without an overlay', () => {
     const { root } = load();
     const banner = root.querySelector('[aria-label="Promotional banners"]')!;
-    expect(banner.classList.contains('bg-[#d2e0f1]')).toBe(true);
+    expect(banner.classList.contains('bg-promo-surface')).toBe(true);
     expect(banner.querySelector('[class*="radial-gradient"]')).toBeNull();
   });
 
@@ -183,6 +184,23 @@ describe('HomePage', () => {
     expect(grid.textContent).not.toContain('rating');
   });
 
+  it('shows a single wishlist load error for the featured grid and retries once', () => {
+    const { fixture, request, root } = load();
+    request.flush([watch, backpack]);
+    fixture.detectChanges();
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_wishlist?select=product_id`)
+      .flush({}, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    const section = root.querySelector('[aria-label="Products"]')!;
+    expect(section.querySelectorAll('article')).toHaveLength(2);
+    expect(section.querySelectorAll('[aria-label="Retry loading wishlist"]')).toHaveLength(1);
+    expect(section.querySelector('app-product-card [role="alert"]')).toBeNull();
+    (section.querySelector('[aria-label="Retry loading wishlist"]') as HTMLButtonElement).click();
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_wishlist?select=product_id`).flush([]);
+    fixture.detectChanges();
+    expect(section.querySelectorAll('[aria-label="Retry loading wishlist"]')).toHaveLength(0);
+  });
+
   it('shows stars and only the API review count in parentheses on product cards', () => {
     const { fixture, request, root } = load();
     request.flush([{ ...watch, rating: 4.2, review_count: 11 }, { ...backpack, rating: 4, review_count: 1 }]);
@@ -226,19 +244,25 @@ describe('HomePage', () => {
     const { fixture, request, root } = load();
     request.flush([watch]);
     fixture.detectChanges();
-    const heart = root.querySelector<HTMLButtonElement>('button[aria-label="Add Minimalist Watch to favorites"]')!;
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_wishlist?select=product_id`).flush([]);
+    fixture.detectChanges();
+    const heart = root.querySelector<HTMLButtonElement>('button[aria-label="Add Minimalist Watch to wishlist"]')!;
     expect(heart).not.toBeNull();
     expect(heart.getAttribute('aria-pressed')).toBe('false');
     heart.click();
     fixture.detectChanges();
+    expect(heart.getAttribute('aria-pressed')).toBe('false');
+    http.expectOne((req) => req.url.endsWith('/product_wishlist') && req.method === 'POST').flush(null);
+    fixture.detectChanges();
     expect(heart.getAttribute('aria-pressed')).toBe('true');
-    expect(heart.classList.contains('text-red-600')).toBe(true);
-    expect(heart.getAttribute('aria-label')).toBe('Remove Minimalist Watch from favorites');
+    expect(heart.classList.contains('text-error')).toBe(true);
+    expect(heart.getAttribute('aria-label')).toBe('Remove Minimalist Watch from wishlist');
     expect(heart.closest('a')).toBeNull();
     heart.click();
+    http.expectOne((req) => req.url.endsWith('/product_wishlist') && req.method === 'DELETE').flush(null);
     fixture.detectChanges();
     expect(heart.getAttribute('aria-pressed')).toBe('false');
-    expect(heart.classList.contains('text-red-600')).toBe(false);
+    expect(heart.classList.contains('text-error')).toBe(false);
   });
 
   it('spreads four equal-width product columns across the desktop content and adapts below desktop', () => {

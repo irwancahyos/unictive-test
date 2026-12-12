@@ -3,15 +3,17 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { Product } from './product.model';
 import { ProductService } from './product.service';
 import { ProductCard } from './product-card';
+import { WishlistService } from './wishlist.service';
 
 @Component({
   selector: 'app-all-products-page',
   imports: [ProductCard],
   templateUrl: './all-products-page.html',
-  host: { class: 'block flex-1 bg-white' },
+  host: { class: 'block flex-1 bg-surface' },
 })
 export class AllProductsPage {
   private readonly service = inject(ProductService);
+  readonly wishlist = inject(WishlistService);
   private readonly destroyRef = inject(DestroyRef);
   readonly products = signal<Product[]>([]);
   readonly loading = signal(true);

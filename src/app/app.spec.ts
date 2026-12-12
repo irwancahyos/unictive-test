@@ -33,6 +33,25 @@ describe('App', () => {
     expect((fixture.nativeElement as HTMLElement).textContent).toContain('Welcome Back!');
   });
 
+  it('shows the supplied 404 art for an unknown route and guards the way back home', async () => {
+    sessionStorage.clear();
+    localStorage.clear();
+    const fixture = TestBed.createComponent(App);
+    fixture.detectChanges();
+    const router = TestBed.inject(Router);
+    await router.navigateByUrl('/missing-page');
+    fixture.detectChanges();
+    const root = fixture.nativeElement as HTMLElement;
+    expect(router.url).toBe('/missing-page');
+    expect(root.querySelector('img[src="/image/shopease-404-3d.png"]')?.getAttribute('alt')).toContain('Page not found');
+    const homeLink = root.querySelector<HTMLAnchorElement>('app-not-found-page a[href="/home"]');
+    expect(homeLink?.textContent).toContain('Back to Home');
+    homeLink!.click();
+    await fixture.whenStable();
+    fixture.detectChanges();
+    expect(router.url).toBe('/login');
+  });
+
   it('shows catalog navigation only on protected pages and signs out from the header', async () => {
     sessionStorage.clear();
     localStorage.clear();
@@ -83,10 +102,10 @@ describe('App', () => {
     const expectActive = (active: 'home' | 'products') => {
       for (const nav of ['nav[aria-label="Main navigation"]', 'nav[aria-label="Mobile navigation"]']) {
         const links = menuLinks(nav);
-        expect(links[active].classList.contains('text-blue-600')).toBe(true);
+        expect(links[active].classList.contains('text-primary')).toBe(true);
         expect(links[active].getAttribute('aria-current')).toBe('page');
         const inactive = active === 'home' ? links.products : links.home;
-        expect(inactive.classList.contains('text-blue-600')).toBe(false);
+        expect(inactive.classList.contains('text-primary')).toBe(false);
         expect(inactive.getAttribute('aria-current')).toBeNull();
       }
     };
@@ -105,6 +124,8 @@ describe('App', () => {
     http.expectOne(`${supabaseConfig.url}/rest/v1/products?select=*&id=eq.1`).flush([]);
     fixture.detectChanges();
     expectActive('products');
+    http.match((req) => req.url.endsWith('/product_wishlist') && req.method === 'GET').forEach((request) => request.flush([]));
+    http.match((req) => req.url.endsWith('/cart_items') && req.method === 'GET').forEach((request) => request.flush([]));
     http.verify();
   });
 
@@ -132,6 +153,8 @@ describe('App', () => {
     fixture.detectChanges();
     expect(root.querySelector('header nav[aria-label="Main navigation"] a[href="/product"]')).not.toBeNull();
     expect(root.querySelector('app-site-footer')).not.toBeNull();
+    http.match((req) => req.url.endsWith('/product_wishlist') && req.method === 'GET').forEach((request) => request.flush([]));
+    http.match((req) => req.url.endsWith('/cart_items') && req.method === 'GET').forEach((request) => request.flush([]));
     http.verify();
   });
 
@@ -193,7 +216,7 @@ describe('App', () => {
     fixture.detectChanges();
     const backdrop = root.querySelector('button[aria-label="Close menu"]') as HTMLButtonElement;
     expect(backdrop).not.toBeNull();
-    expect(backdrop.classList.contains('bg-slate-950/40')).toBe(true);
+    expect(backdrop.classList.contains('bg-overlay/40')).toBe(true);
     expect(toggle.querySelector('[data-icon="close"]')?.classList.contains('hidden')).toBe(false);
     expect(toggle.querySelector('[data-icon="menu"]')?.classList.contains('hidden')).toBe(true);
     backdrop.click();
@@ -245,7 +268,7 @@ describe('App', () => {
     expect(nav.closest('header')?.classList.contains('relative')).toBe(true);
     expect(nav.classList.contains('absolute')).toBe(true);
     expect(nav.lastElementChild?.getAttribute('aria-label')).toBe('Log out');
-    expect(nav.querySelector('button[aria-label="Log out"]')?.classList.contains('text-red-600')).toBe(true);
+    expect(nav.querySelector('button[aria-label="Log out"]')?.classList.contains('text-error')).toBe(true);
     expect(root.querySelector('button[aria-label="Profile"]')?.parentElement?.classList.contains('hidden')).toBe(true);
     (nav.querySelector('button[aria-label="Log out"]') as HTMLButtonElement).click();
     fixture.detectChanges();
@@ -465,6 +488,6 @@ describe('App', () => {
     const footer = (fixture.nativeElement as HTMLElement).querySelector('footer');
     expect(footer?.textContent?.trim()).toBe('© 2024 ShopEase. All rights reserved.');
     expect(footer?.querySelector('p')?.parentElement?.classList.contains('font-medium')).toBe(true);
-    expect(footer?.querySelector('p')?.parentElement?.classList.contains('bg-[#f8fafd]')).toBe(true);
+    expect(footer?.querySelector('p')?.parentElement?.classList.contains('bg-canvas')).toBe(true);
   });
 });

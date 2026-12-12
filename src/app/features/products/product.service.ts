@@ -1,4 +1,5 @@
 import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { restHeaders } from '../../core/rest-headers';
 import { inject, Injectable } from '@angular/core';
 import { defer, map, throwError } from 'rxjs';
 import { supabaseConfig } from '../../core/supabase.config';
@@ -54,6 +55,6 @@ export class ProductService {
 
   private authHeaders(): HttpHeaders | null {
     const token = this.auth.accessToken;
-    return token ? new HttpHeaders({ apikey: supabaseConfig.publishableKey, Authorization: `Bearer ${token}` }) : null;
+    return token ? restHeaders(token) : null;
   }
 }

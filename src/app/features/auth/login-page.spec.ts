@@ -102,7 +102,7 @@ describe('LoginPage', () => {
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     const page = fixture.nativeElement as HTMLElement;
-    expect(page.classList.contains('bg-white')).toBe(true);
+    expect(page.classList.contains('bg-surface')).toBe(true);
     expect(page.classList.contains('md:bg-transparent')).toBe(true);
   });
 
@@ -118,10 +118,10 @@ describe('LoginPage', () => {
     const fixture = TestBed.createComponent(LoginPage);
     fixture.detectChanges();
     const card = (fixture.nativeElement as HTMLElement).querySelector('section')!;
-    expect(card.classList.contains('bg-white')).toBe(false);
+    expect(card.classList.contains('bg-surface')).toBe(false);
     expect(card.classList.contains('border')).toBe(false);
     expect(card.classList.contains('shadow-[0_18px_55px_-17px_rgba(23,42,77,0.17)]')).toBe(false);
-    expect(card.classList.contains('md:bg-white')).toBe(true);
+    expect(card.classList.contains('md:bg-surface')).toBe(true);
     expect(card.classList.contains('md:border')).toBe(true);
     expect(card.classList.contains('md:shadow-[0_18px_55px_-17px_rgba(23,42,77,0.17)]')).toBe(true);
   });
@@ -141,7 +141,7 @@ describe('LoginPage', () => {
     expect(googleButton!.classList.contains('rounded-sm')).toBe(true);
     for (const element of [...fields, googleButton!]) {
       expect(element.classList.contains('border')).toBe(true);
-      expect(element.classList.contains('border-slate-200')).toBe(true);
+      expect(element.classList.contains('border-line')).toBe(true);
       expect(element.classList.contains('shadow-sm')).toBe(false);
       expect(element.classList.contains('h-11')).toBe(true);
     }

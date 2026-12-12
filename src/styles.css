@@ -1,3 +1,40 @@
-/* You can add global styles to this file, and also import other style files */
-
 @import 'tailwindcss';
+
+/* ShopEase color roles. Keep UI classes semantic so the palette changes here. */
+@theme {
+  --color-primary: var(--color-blue-600);
+  --color-primary-hover: var(--color-blue-700);
+  --color-primary-focus: var(--color-blue-500);
+  --color-primary-soft: var(--color-blue-50);
+  --color-primary-ring: var(--color-blue-100);
+
+  --color-secondary: var(--color-slate-700);
+
+  --color-error: var(--color-red-600);
+  --color-error-strong: var(--color-red-700);
+  --color-error-soft: var(--color-red-50);
+  --color-success: var(--color-green-700);
+  --color-rating: var(--color-amber-400);
+  --color-rating-strong: var(--color-amber-600);
+
+  --color-canvas: #f8fafd;
+  --color-surface: var(--color-white);
+  --color-surface-soft: var(--color-slate-50);
+  --color-surface-muted: var(--color-slate-100);
+  --color-surface-strong: var(--color-slate-200);
+  --color-promo-surface: #d2e0f1;
+  --color-overlay: var(--color-slate-950);
+  --color-on-color: var(--color-white);
+
+  --color-content-deep: var(--color-slate-950);
+  --color-content: var(--color-slate-900);
+  --color-content-prominent: var(--color-slate-800);
+  --color-content-muted: var(--color-slate-600);
+  --color-content-subtle: var(--color-slate-500);
+  --color-content-disabled: var(--color-slate-400);
+  --color-content-faint: var(--color-slate-300);
+
+  --color-line-soft: var(--color-slate-100);
+  --color-line: var(--color-slate-200);
+  --color-line-strong: var(--color-slate-300);
+}
