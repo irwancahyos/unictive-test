@@ -58,19 +58,22 @@ The login session lives in tab storage by default or local storage when **Rememb
 The screenshots below are from the previously merged catalog baseline. They do not verify the new wishlist, cart, search, or 404 interactions. Avoid showing browser tokens, private user emails or non-demo credentials in any new screenshots; the public assessment demo login above may be shared.
 
 ### Desktop
-
-<img width="1508" height="794" alt="image" src="https://github.com/user-attachments/assets/810810c2-c4d8-4b61-ad9d-459dbde90ef4" />
-<img width="1504" height="773" alt="image" src="https://github.com/user-attachments/assets/aee2e419-9702-42f6-b7c7-5c089a5b35c9" />
-<img width="1505" height="725" alt="image" src="https://github.com/user-attachments/assets/7ed41ff9-67d1-4e8b-9126-909f35bd44eb" />
-<img width="1510" height="793" alt="image" src="https://github.com/user-attachments/assets/e9712543-bb23-42c3-891d-10c0b18c8256" />
-<img width="1510" height="795" alt="image" src="https://github.com/user-attachments/assets/ef0af0f9-4a5c-45ea-bd50-b2682c7c7a55" />
-
+<img width="1495" height="783" alt="image" src="https://github.com/user-attachments/assets/e453f5f6-31cb-43ab-9f28-6b328e12db16" />
+<img width="1497" height="795" alt="image" src="https://github.com/user-attachments/assets/8bbb1a0b-83f2-43dc-aa7e-5d3957ad4821" />
+<img width="1510" height="715" alt="image" src="https://github.com/user-attachments/assets/fbafaf68-2b14-488a-aa6a-7717de82adb0" />
+<img width="1503" height="797" alt="image" src="https://github.com/user-attachments/assets/49ab5d5c-006b-4375-b4e3-1998182abf73" />
+<img width="1509" height="802" alt="image" src="https://github.com/user-attachments/assets/a1c83ccb-61ad-43d9-8ced-ef5b902a422f" />
+<img width="1503" height="802" alt="image" src="https://github.com/user-attachments/assets/7ff7f3c8-a3ad-48b2-ad5e-484d6b341d58" />
+<img width="1510" height="803" alt="image" src="https://github.com/user-attachments/assets/653c9d19-13d4-4a91-91f8-c0f2ec15b242" />
 
 ### Mobile
-<img width="433" height="710" alt="image" src="https://github.com/user-attachments/assets/4e15dda4-8247-41e0-8f1d-0870bb2c4477" />
-<img width="599" height="678" alt="image" src="https://github.com/user-attachments/assets/8254f1a2-3719-4918-b401-634f5eace733" />
-<img width="654" height="772" alt="image" src="https://github.com/user-attachments/assets/ad363166-a373-4b0e-ba92-eaf31a7ad346" />
-<img width="497" height="731" alt="image" src="https://github.com/user-attachments/assets/ae50a514-b315-4e8b-a4fb-b98a1269d3c3" />
+<img width="552" height="750" alt="image" src="https://github.com/user-attachments/assets/5cb9321c-8cdb-430b-ab56-789c108b464b" />
+<img width="437" height="730" alt="image" src="https://github.com/user-attachments/assets/3c4f5571-c776-4522-bb74-0d1a6413c42d" />
+<img width="483" height="736" alt="image" src="https://github.com/user-attachments/assets/35794e4f-c008-420a-b85c-265c1acb30a8" />
+<img width="470" height="747" alt="image" src="https://github.com/user-attachments/assets/b4fc7c17-0725-4c9d-9238-67760671c383" />
+<img width="487" height="762" alt="image" src="https://github.com/user-attachments/assets/c6926720-7410-42bf-95ec-2170ea1809e6" />
+<img width="429" height="766" alt="image" src="https://github.com/user-attachments/assets/a3ace215-b29e-487c-bc09-1d322a40fba4" />
+<img width="479" height="743" alt="image" src="https://github.com/user-attachments/assets/424a3ee3-9b99-45a9-b071-3d9792b6c25d" />
 
 ## Verification boundaries
 
