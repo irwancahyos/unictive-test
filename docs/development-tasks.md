@@ -9,7 +9,7 @@ Major work packages for the hiring assessment, updated 2026-12-13. Estimates are
 | UNI-03 | Home/catalog: Swiper promo slider, API products, reusable cards, featured/all-products pages and states | 4–7 h | UNI-01, UNI-02 | Implemented; browser visual and live API recheck pending |
 | UNI-04 | Detail: direct API fetch by ID, tabs, ratings/reviews/specifications and invalid/missing/error states | 3–5 h | UNI-03 | Implemented; live data recheck pending |
 | UNI-05 | Responsive polish, accessibility and comparison with supplied UI references | 3–6 h | UNI-02–04 | Code iterated; final desktop/mobile visual evidence pending |
-| UNI-06 | Tests, production build, live/manual checklist, screenshots and run documentation | 2–4 h | UNI-01–05 | Current uncommitted tree: 121 tests and build pass (bundle-budget warning); final end-to-end checks and screenshots pending |
+| UNI-06 | Tests, production build, live/manual checklist, screenshots and run documentation | 2–4 h | UNI-01–05 | Feature branch: 121 tests and build pass (bundle-budget warning); final end-to-end checks and screenshots pending |
 
 **Original baseline estimate: 21–37 h.** Later scope additions—15 demo products/reviews, image linking, an all-products page, gallery/color media and additional polish—change the actual effort; do not treat the baseline as an estimate for the expanded scope.
 
