@@ -1,6 +1,6 @@
 # Development tasks — ShopEase
 
-Major work packages for the hiring assessment, updated 2026-12-12. Estimates are rough **working hours**, not elapsed time or a claim of time actually spent. The total includes the initial catalog scope; later gallery/media expansion is listed separately. Implementation in the working tree does not mean live Supabase or visual verification is complete. See [task breakdown](development-task-breakdown.md) for smaller steps and [branching strategy](branching-strategy.md) before any eventual commits.
+Major work packages for the hiring assessment, updated 2026-12-12. Estimates are rough **working hours**, not elapsed time or a claim of time actually spent. The total includes the initial catalog scope; later gallery/media expansion is listed separately. The catalog implementation has been committed and pushed on `feat/shopease-catalog`, but live Supabase and final visual verification are not complete. See [task breakdown](development-task-breakdown.md) for smaller steps and [branching strategy](branching-strategy.md) for future Git work.
 
 | ID | Work package | Estimate | Depends on | Current state |
 | --- | --- | ---: | --- | --- |

@@ -2,7 +2,7 @@
 
 ShopEase is a responsive Angular product catalog built for the Unictive hiring assessment. Sign in with an email and password, browse featured and all products, inspect product details and photos, and sign out. Catalog data comes from Supabase REST APIs; promotional banners are local assets. The separate 1–30 TypeScript looping exercise is **not** part of this website.
 
-This is a catalog demo, not a checkout app. Add to Cart is disabled; card favorites and the detail wishlist are temporary UI state and are not saved. Reviews are read-only demo data. Search, category/about pages, Google sign-in, sign-up, and password recovery are not implemented.
+This is a catalog demo, not a checkout app. Add to Cart is disabled; card favorites and the detail wishlist are temporary UI state and are not saved. Reviews are read-only demo data. Search, category/about pages, Google sign-in, sign-up, and password recovery are not implemented. See [feature status](docs/feature-status.md) for the complete supported/unsupported list and [data structure](docs/data-structure.md) for the schema and relationships.
 
 ## Technology
 
@@ -33,6 +33,8 @@ The login session lives in tab storage by default or local storage when **Rememb
 
 ## Documentation map
 
+- [Feature status](docs/feature-status.md): what works now, what is deliberately unavailable, and what still needs live verification.
+- [Data structure](docs/data-structure.md): Supabase tables, relationships, Storage paths, RLS, and the frontend's REST data flow.
 - [UI specification](docs/ui-spec.md): current layouts, components, interaction behavior, accessibility, and deliberate feature limits.
 - [Development tasks](docs/development-tasks.md): major work packages, estimates, dependencies, and acceptance criteria.
 - [Task breakdown](docs/development-task-breakdown.md): smaller implementation and verification steps.
