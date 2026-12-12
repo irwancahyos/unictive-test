@@ -13,10 +13,10 @@ This is a catalog demo, not a checkout app. Add to Cart is disabled; card favori
 
 ## Run locally
 
-1. Install Node.js compatible with the installed Angular 22 toolchain and npm. From the project root run `npm ci`.
+1. Install Node.js compatible with the installed Angular 22 toolchain and npm. Clone or download **this existing repository**, then run `npm ci` from its root to install the dependencies in `package-lock.json`, including the project's local Angular CLI. Do **not** run `ng new`: that creates a different project. A global Angular CLI installation is not required.
 2. Set up a Supabase project, an email/password demo user, the SQL scripts and image assets as described in [supabase/README.md](supabase/README.md). Run the SQL scripts in order after reviewing them; the image-link scripts require files already uploaded to the public `unictive` Storage bucket. Do not assume the live database has been configured solely because the repository contains SQL files.
 3. Check `src/app/core/supabase.config.ts` for the correct project URL and **publishable** browser key for your project. Never put a secret/service-role key, account password, or user token in the frontend or Git. If you change this file for your own project, review its diff before sharing or committing.
-4. Run `npm start` and open <http://localhost:4200/>. Sign in with the demo account you configured in Supabase; no credentials are shipped in this repository.
+4. Run `npm start` and open <http://localhost:4200/>. The `start` script invokes the local CLI's `ng serve` (`ng s` is its shorthand); you don't need to install or invoke `ng` globally. Sign in with the demo account you configured in Supabase; no credentials are shipped in this repository.
 
 Useful commands from the project root: `npm test -- --watch=false` runs tests once; `npm run build` produces a production build in `dist/`. The app has no configured end-to-end test runner; the default Angular README's `ng e2e` instructions do not apply.
 
