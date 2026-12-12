@@ -1,11 +1,11 @@
 # Unictive Project Guidelines
 
 ## Goal
-Build the ShopEase product catalog for a hiring assessment. For human-facing feature behavior and setup, use `README.md`, `docs/ui-spec.md`, `docs/development-tasks.md`, `docs/development-task-breakdown.md`, `docs/branching-strategy.md`, and `supabase/README.md`. Favor clear, maintainable, testable code. Never infer that simulated HTTP tests verify the live API, RLS, or Storage mapping.
+Build the ShopEase product catalog for a hiring assessment. For human-facing feature behavior and setup, use `README.md`, `docs/feature-status.md`, `docs/data-structure.md`, `docs/ui-spec.md`, `docs/development-tasks.md`, `docs/development-task-breakdown.md`, `docs/branching-strategy.md`, and `supabase/README.md`. Favor clear, maintainable, testable code. Never infer that simulated HTTP tests verify the live API, RLS, or Storage mapping.
 
 ## Git and task workflow
-- Keep `main` stable once the Git workflow begins. The GitHub remote is connected, but the current working files are uncommitted on `main` at the user's request.
-- For now, implement without committing. When the user explicitly asks to split and commit the completed work, organize changes into focused task branches such as `feat/<feature>`, `fix/<bug>`, `docs/<topic>`, or `chore/<topic>`; for example, `feat/login`. Do not assume uncommitted changes can be turned into independent PRs automatically; review dependencies and verify each branch.
+- Keep `main` stable. The completed catalog work has been committed on `feat/shopease-catalog` and pushed only after explicit user authorization; do not infer authorization for further commits, pushes or PRs.
+- For later tasks, group related changes on focused branches such as `feat/<feature>`, `fix/<bug>`, `docs/<topic>`, or `chore/<topic>`; do not assume commits on the existing catalog branch are independent PR branches.
 - Create each eventual branch from the latest `main`. If multiple branches are in progress, update each with the latest `main` before its PR is merged, resolve conflicts, and rerun relevant checks.
 - Aim for one PR per task or feature targeting `main` when the user authorizes commits and PRs. Include the task ID, change summary, verification steps, and UI screenshots when applicable.
 - Do not commit feature work directly to `main`. Do not create a remote, push, or open a PR without the user's instruction. Refer to `docs/branching-strategy.md` for the human-facing eventual workflow.
