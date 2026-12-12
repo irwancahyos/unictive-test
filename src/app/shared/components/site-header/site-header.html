@@ -1,73 +1,111 @@
-<header class="relative z-30 border-b border-slate-200 bg-white">
-  <div class="relative z-30 mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 bg-white px-5 md:px-8 lg:px-10">
-    <a routerLink="/home" class="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600" aria-label="ShopEase home">
+<header class="relative border-b border-line bg-surface">
+  <div data-header-row class="relative z-30 mx-auto flex h-[72px] max-w-7xl items-center gap-2 bg-surface px-4 md:justify-between md:gap-4 md:px-8 lg:px-10">
+    <a data-mobile-control="logo" routerLink="/home" class="flex h-11 w-11 shrink-0 items-center justify-center rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden" aria-label="ShopEase home">
       <img src="/image/platform-icon.png" alt="" class="h-9 w-9 object-contain" />
-      <span><span class="text-blue-600">Shop</span>Ease</span>
+    </a>
+    <a routerLink="/home" class="hidden shrink-0 items-center gap-2 text-lg font-bold tracking-tight text-content focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary md:flex" aria-label="ShopEase home">
+      <img src="/image/platform-icon.png" alt="" class="h-9 w-9 object-contain" />
+      <span><span class="text-primary">Shop</span>Ease</span>
     </a>
 
-    <nav aria-label="Main navigation" class="hidden items-center gap-8 text-sm font-medium text-slate-800 md:flex">
-      <a routerLink="/home" [class.text-blue-600]="activeMenu() === 'home'" [attr.aria-current]="activeMenu() === 'home' ? 'page' : null" class="hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">Home</a>
-      <a routerLink="/product" [class.text-blue-600]="activeMenu() === 'products'" [attr.aria-current]="activeMenu() === 'products' ? 'page' : null" class="hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">Products</a>
-      <span class="cursor-not-allowed text-slate-400" aria-disabled="true">Categories</span>
-      <span class="cursor-not-allowed text-slate-400" aria-disabled="true">About Us</span>
+    <nav aria-label="Main navigation" class="hidden items-center gap-8 text-sm font-medium text-content-prominent md:flex">
+      <a routerLink="/home" [class.text-primary]="activeMenu() === 'home'" [attr.aria-current]="activeMenu() === 'home' ? 'page' : null" class="hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Home</a>
+      <a routerLink="/product" [class.text-primary]="activeMenu() === 'products'" [attr.aria-current]="activeMenu() === 'products' ? 'page' : null" class="hover:text-primary focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">Products</a>
+      <span class="cursor-not-allowed text-content-disabled" aria-disabled="true">Categories</span>
+      <span class="cursor-not-allowed text-content-disabled" aria-disabled="true">About Us</span>
     </nav>
 
-    <div class="flex items-center gap-2 md:gap-4">
-      <span class="hidden cursor-not-allowed text-slate-400 sm:inline-flex" role="img" aria-label="Search unavailable">
+    <button data-mobile-control="search" type="button" aria-label="Search products" (click)="openSearch($event)" class="flex h-8 min-w-0 flex-1 cursor-pointer items-center gap-2 overflow-hidden rounded-full border border-line bg-surface-soft px-3 text-xs text-content-subtle focus-visible:outline-2 focus-visible:outline-primary md:hidden" [class.hidden]="menuOpen()">
+      <svg aria-hidden="true" class="h-5 w-5 shrink-0" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+      <span class="truncate">Search products</span>
+    </button>
+    <div class="hidden items-center gap-4 md:flex">
+      <button data-search-desktop type="button" aria-label="Search products" (click)="openSearch($event)" class="flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-content-prominent hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">
         <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
-      </span>
-      <span class="hidden cursor-not-allowed text-slate-400 sm:inline-flex" role="img" aria-label="Cart unavailable">
+      </button>
+      <a data-cart-target routerLink="/cart" aria-label="Open cart" class="relative flex h-11 w-11 cursor-pointer items-center justify-center rounded-md text-content-prominent focus-visible:outline-2 focus-visible:outline-primary">
         <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 3h2l2.2 12h12.5l2-9H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
-      </span>
+        @if (cart.totalQuantity()) { <span data-cart-count class="absolute right-1 top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[10px] leading-none font-semibold text-on-color ring-2 ring-surface">{{ cart.totalQuantity() }}</span> }
+      </a>
       <div class="relative hidden md:block">
-        <button type="button" aria-label="Profile" aria-controls="profile-menu" [attr.aria-expanded]="profileOpen()" (click)="profileOpen.set(!profileOpen())" class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+        <button type="button" aria-label="Profile" aria-controls="profile-menu" [attr.aria-expanded]="profileOpen()" (click)="profileOpen.set(!profileOpen())" class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-content-prominent hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">
           <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.8 18.5a6.7 6.7 0 0 1 12.4 0"/></svg>
         </button>
         @if (profileOpen()) {
-          <div id="profile-menu" aria-label="Profile menu" class="absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10">
-            <div data-account-identity class="flex min-w-0 items-center gap-3 border-b border-slate-200 px-3 pb-5 pt-3">
-              <span role="img" aria-label="Account avatar" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+          <div id="profile-menu" aria-label="Profile menu" class="absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-line bg-surface p-3 shadow-xl shadow-content/10">
+            <div data-account-identity class="flex min-w-0 items-center gap-3 border-b border-line px-3 pb-5 pt-3">
+              <span role="img" aria-label="Account avatar" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-primary-soft text-primary ring-1 ring-primary-ring">
                 <svg aria-hidden="true" class="h-8 w-8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
               </span>
               <div class="min-w-0">
-                <p class="text-base font-semibold text-slate-900">My account</p>
-                <p class="mt-1 truncate text-sm text-slate-500" [title]="accountEmail() ?? ''">{{ accountEmail() ?? 'Email unavailable' }}</p>
+                <p class="text-base font-semibold text-content">My account</p>
+                <p class="mt-1 truncate text-sm text-content-subtle" [title]="accountEmail() ?? ''">{{ accountEmail() ?? 'Email unavailable' }}</p>
               </div>
             </div>
-            <button type="button" aria-label="Log out" (click)="requestLogout()" class="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-600">
+            <button type="button" aria-label="Log out" (click)="requestLogout()" class="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-error hover:bg-error-soft focus-visible:outline-2 focus-visible:outline-error">
               <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"/></svg>
               Log out
             </button>
           </div>
         }
       </div>
-      <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 md:hidden" [attr.aria-expanded]="menuOpen()" aria-controls="mobile-navigation" aria-label="Toggle menu" (click)="menuOpen.set(!menuOpen())">
+    </div>
+    <a data-mobile-control="cart" data-cart-target routerLink="/cart" aria-label="Open cart" class="relative flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-content-prominent focus-visible:outline-2 focus-visible:outline-primary md:hidden" [class.hidden]="menuOpen()">
+      <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 3h2l2.2 12h12.5l2-9H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+      @if (cart.totalQuantity()) { <span data-cart-count class="absolute right-1 top-1 z-10 flex h-4 min-w-4 items-center justify-center rounded-full bg-primary px-0.5 text-[10px] leading-none font-semibold text-on-color ring-2 ring-surface">{{ cart.totalQuantity() }}</span> }
+    </a>
+    <button data-mobile-control="menu" type="button" class="ml-auto inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-md text-content-prominent focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary md:hidden" [attr.aria-expanded]="menuOpen()" aria-controls="mobile-navigation" aria-label="Toggle menu" (click)="menuOpen.set(!menuOpen())">
         <svg data-icon="menu" aria-hidden="true" class="h-6 w-6" [class.hidden]="menuOpen()" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
         <svg data-icon="close" aria-hidden="true" class="h-6 w-6" [class.hidden]="!menuOpen()" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
-      </button>
-    </div>
+    </button>
   </div>
-  <button type="button" aria-label="Close menu" (click)="menuOpen.set(false)" [attr.aria-hidden]="!menuOpen()" [attr.tabindex]="menuOpen() ? 0 : -1" class="fixed inset-x-0 bottom-0 top-[72px] z-10 bg-slate-950/40 transition-opacity duration-300 motion-reduce:duration-0 md:hidden" [class.opacity-0]="!menuOpen()" [class.pointer-events-none]="!menuOpen()"></button>
-  <nav id="mobile-navigation" aria-label="Mobile navigation" [attr.inert]="!menuOpen() ? '' : null" class="absolute inset-x-0 top-full z-20 flex max-h-[calc(100dvh-72px)] flex-col gap-1 overflow-y-auto border-t border-slate-200 bg-white px-5 py-3 text-sm font-medium shadow-lg transition-transform duration-300 ease-out motion-reduce:duration-0 md:hidden" [class.-translate-y-full]="!menuOpen()" [class.translate-y-0]="menuOpen()">
-      <div class="mb-2 border-b border-slate-200 px-3 pb-5 pt-3">
-        <p class="text-base font-semibold text-slate-900">My account</p>
-        <p class="mt-1 truncate text-sm font-normal text-slate-500" [title]="accountEmail() ?? ''">{{ accountEmail() ?? 'Email unavailable' }}</p>
+  <button type="button" aria-label="Close menu" (click)="menuOpen.set(false)" [attr.aria-hidden]="!menuOpen()" [attr.tabindex]="menuOpen() ? 0 : -1" class="fixed inset-x-0 bottom-0 top-[72px] z-10 bg-overlay/40 transition-opacity duration-300 motion-reduce:duration-0 md:hidden" [class.opacity-0]="!menuOpen()" [class.pointer-events-none]="!menuOpen()"></button>
+  <nav id="mobile-navigation" aria-label="Mobile navigation" [attr.inert]="!menuOpen() ? '' : null" class="absolute inset-x-0 top-full z-20 flex max-h-[calc(100dvh-72px)] flex-col gap-1 overflow-y-auto border-t border-line bg-surface px-5 py-3 text-sm font-medium shadow-lg transition-transform duration-300 ease-out motion-reduce:duration-0 md:hidden" [class.-translate-y-full]="!menuOpen()" [class.translate-y-0]="menuOpen()">
+      <div class="mb-2 border-b border-line px-3 pb-5 pt-3">
+        <p class="text-base font-semibold text-content">My account</p>
+        <p class="mt-1 truncate text-sm font-normal text-content-subtle" [title]="accountEmail() ?? ''">{{ accountEmail() ?? 'Email unavailable' }}</p>
       </div>
-      <a routerLink="/home" (click)="menuOpen.set(false)" [class.text-blue-600]="activeMenu() === 'home'" [class.text-slate-900]="activeMenu() !== 'home'" [attr.aria-current]="activeMenu() === 'home' ? 'page' : null" class="rounded px-3 py-3 focus-visible:outline-2 focus-visible:outline-blue-600">Home</a>
-      <a routerLink="/product" (click)="menuOpen.set(false)" [class.text-blue-600]="activeMenu() === 'products'" [class.text-slate-900]="activeMenu() !== 'products'" [attr.aria-current]="activeMenu() === 'products' ? 'page' : null" class="rounded px-3 py-3 focus-visible:outline-2 focus-visible:outline-blue-600">Products</a>
-      <span class="px-3 py-3 text-slate-400" aria-disabled="true">Categories · Coming soon</span>
-      <span class="px-3 py-3 text-slate-400" aria-disabled="true">About Us · Coming soon</span>
-      <button type="button" aria-label="Log out" (click)="requestLogout()" class="mt-3 flex w-full items-center gap-2 border-t border-slate-200 px-3 py-4 text-left text-red-600 focus-visible:outline-2 focus-visible:outline-red-600">
+      <a routerLink="/home" (click)="menuOpen.set(false)" [class.text-primary]="activeMenu() === 'home'" [class.text-content]="activeMenu() !== 'home'" [attr.aria-current]="activeMenu() === 'home' ? 'page' : null" class="rounded px-3 py-3 focus-visible:outline-2 focus-visible:outline-primary">Home</a>
+      <a routerLink="/product" (click)="menuOpen.set(false)" [class.text-primary]="activeMenu() === 'products'" [class.text-content]="activeMenu() !== 'products'" [attr.aria-current]="activeMenu() === 'products' ? 'page' : null" class="rounded px-3 py-3 focus-visible:outline-2 focus-visible:outline-primary">Products</a>
+      <span class="px-3 py-3 text-content-disabled" aria-disabled="true">Categories · Coming soon</span>
+      <span class="px-3 py-3 text-content-disabled" aria-disabled="true">About Us · Coming soon</span>
+      <button type="button" aria-label="Log out" (click)="requestLogout()" class="mt-3 flex w-full items-center gap-2 border-t border-line px-3 py-4 text-left text-error focus-visible:outline-2 focus-visible:outline-error">
         <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"/></svg>
         Log out
       </button>
   </nav>
-  <dialog #logoutDialog aria-labelledby="logout-title" aria-describedby="logout-description" (click)="onDialogClick($event)" (cancel)="cancelLogout()" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl backdrop:bg-slate-950/50">
+  <dialog #searchDialog aria-label="Search products" (click)="$event.target === searchDialog && closeSearch()" class="fixed inset-0 m-auto w-[calc(100%-2rem)] max-w-xl max-h-[min(640px,calc(100dvh-2rem))] overflow-hidden rounded-2xl border border-line bg-surface p-0 text-content shadow-2xl backdrop:bg-overlay/50 sm:w-[calc(100%-3rem)]">
+    <div class="flex max-h-[min(640px,calc(100dvh-2rem))] flex-col">
+      <div class="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5">
+        <svg aria-hidden="true" class="h-5 w-5 shrink-0 text-content-subtle" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+        <input #searchInput type="search" aria-label="Search products" placeholder="Search products..." autocomplete="off" [value]="searchQuery()" (input)="searchQuery.set($any($event.target).value)" class="h-11 min-w-0 flex-1 bg-transparent text-base outline-none placeholder:text-content-disabled" />
+        <button type="button" aria-label="Close search" (click)="closeSearch()" class="flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-md text-content-subtle hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-primary">✕</button>
+      </div>
+      <div class="min-h-0 overflow-y-auto px-2 py-3 sm:px-3">
+        <p class="px-3 pb-2 text-xs font-semibold uppercase tracking-wider text-content-subtle">Products</p>
+        @if (searchLoading()) {
+          <p role="status" class="px-3 py-5 text-sm text-content-muted">Loading products...</p>
+        } @else if (searchError()) {
+          <div role="alert" class="px-3 py-5 text-sm text-content-muted">Could not load products. <button data-search-retry type="button" (click)="loadSearchProducts()" class="cursor-pointer font-semibold text-primary underline focus-visible:outline-2 focus-visible:outline-primary">Retry</button></div>
+        } @else if (searchResults().length) {
+          @for (product of searchResults(); track product.id) {
+            <a data-search-result [routerLink]="['/products', product.id]" (click)="closeSearch()" class="flex min-h-12 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium text-content-prominent hover:bg-primary-soft hover:text-primary-hover focus-visible:bg-primary-soft focus-visible:outline-2 focus-visible:outline-primary">
+              <svg aria-hidden="true" class="h-4 w-4 shrink-0 text-content-disabled" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+              <span class="min-w-0 truncate">{{ product.title }}</span>
+            </a>
+          }
+        } @else {
+          <p class="px-3 py-5 text-sm text-content-muted">{{ searchQuery().trim() ? 'No products found for this search.' : 'No products available.' }}</p>
+        }
+      </div>
+    </div>
+  </dialog>
+  <dialog #logoutDialog aria-labelledby="logout-title" aria-describedby="logout-description" (click)="onDialogClick($event)" (cancel)="cancelLogout()" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-line bg-surface p-6 text-content shadow-2xl backdrop:bg-overlay/50">
     <h2 id="logout-title" class="text-xl font-semibold">Log out?</h2>
-    <p id="logout-description" class="mt-2 text-sm leading-6 text-slate-600">Are you sure you want to log out?</p>
+    <p id="logout-description" class="mt-2 text-sm leading-6 text-content-muted">Are you sure you want to log out?</p>
     <div class="mt-7 flex justify-end gap-3">
-      <button type="button" aria-label="Cancel log out" (click)="cancelLogout()" autofocus class="cursor-pointer rounded-sm px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Cancel</button>
-      <button type="button" aria-label="Confirm log out" (click)="logout()" class="cursor-pointer rounded-sm bg-red-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Log out</button>
+      <button type="button" aria-label="Cancel log out" (click)="cancelLogout()" autofocus class="cursor-pointer rounded-sm px-4 py-1.5 text-sm font-semibold text-secondary hover:bg-surface-soft focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Cancel</button>
+      <button type="button" aria-label="Confirm log out" (click)="logout()" class="cursor-pointer rounded-sm bg-error px-4 py-1.5 text-sm font-semibold text-on-color hover:bg-error-strong focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-error">Log out</button>
     </div>
   </dialog>
 </header>

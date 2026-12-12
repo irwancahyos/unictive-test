@@ -8,6 +8,7 @@ import { Product } from './product.model';
 import { ProductService } from './product.service';
 import { RouterLink } from '@angular/router';
 import { ProductCard } from './product-card';
+import { WishlistService } from './wishlist.service';
 
 interface PromoBanner {
   eyebrow: string;
@@ -19,13 +20,14 @@ interface PromoBanner {
 
 @Component({
   selector: 'app-home-page',
-  host: { class: 'block flex-1 bg-white' },
+  host: { class: 'block flex-1 bg-surface' },
   templateUrl: './home-page.html',
   imports: [RouterLink, ProductCard],
   schemas: [CUSTOM_ELEMENTS_SCHEMA],
 })
 export class HomePage {
   private readonly productsService = inject(ProductService);
+  readonly wishlist = inject(WishlistService);
   private readonly destroyRef = inject(DestroyRef);
   readonly products = signal<Product[]>([]);
   readonly loading = signal(true);
@@ -104,9 +106,5 @@ export class HomePage {
     if (index >= 0 && index < this.banners.length) {
       this.carousel().nativeElement.swiper?.slideToLoop(index);
     }
-  }
-
-  formatPrice(price: number): string {
-    return `$${Number(price).toFixed(2)}`;
   }
 }

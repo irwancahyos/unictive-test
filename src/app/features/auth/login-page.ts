@@ -9,7 +9,7 @@ import { AuthService } from './auth.service';
 
 @Component({
   selector: 'app-login-page',
-  host: { class: 'flex min-h-dvh flex-1 flex-col bg-white md:min-h-0 md:bg-transparent' },
+  host: { class: 'flex min-h-dvh flex-1 flex-col bg-surface md:min-h-0 md:bg-transparent' },
   imports: [ReactiveFormsModule, FormField],
   templateUrl: './login-page.html',
 })

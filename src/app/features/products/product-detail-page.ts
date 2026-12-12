@@ -1,10 +1,14 @@
-import { Component, DestroyRef, computed, inject, signal } from '@angular/core';
+import { Component, DestroyRef, ElementRef, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Product, ProductReview, ProductVariantImage } from './product.model';
 import { ProductService } from './product.service';
 import { ProductRating } from '../../shared/components/product-rating/product-rating';
 import { LoadingImage } from '../../shared/components/loading-image/loading-image';
+import { WishlistService } from './wishlist.service';
+import { CartService } from '../cart/cart.service';
+import { flyToCart } from '../cart/cart-flight';
+import { formatPrice } from '../../shared/format-price';
 
 type DetailTab = 'Description' | 'Specifications' | 'Reviews';
 type DetailState = 'loading' | 'ready' | 'invalid' | 'missing' | 'error';
@@ -12,12 +16,15 @@ type DetailState = 'loading' | 'ready' | 'invalid' | 'missing' | 'error';
 @Component({
   selector: 'app-product-detail-page',
   imports: [RouterLink, ProductRating, LoadingImage],
-  host: { class: 'block flex-1 bg-white' },
+  host: { class: 'block flex-1 bg-surface' },
   templateUrl: './product-detail-page.html',
 })
 export class ProductDetailPage {
+  private readonly host = inject(ElementRef<HTMLElement>);
   private readonly route = inject(ActivatedRoute);
   private readonly service = inject(ProductService);
+  readonly wishlist = inject(WishlistService);
+  readonly cart = inject(CartService);
   private readonly destroyRef = inject(DestroyRef);
   readonly state = signal<DetailState>('loading');
   readonly product = signal<Product | null>(null);
@@ -25,7 +32,6 @@ export class ProductDetailPage {
   readonly reviewError = signal(false);
   readonly activeTab = signal<DetailTab>('Description');
   readonly quantity = signal(1);
-  readonly wishlistSelected = signal(false);
   readonly media = signal<ProductVariantImage[]>([]);
   readonly selectedColor = signal<string | null>(null);
   readonly selectedImageIndex = signal(0);
@@ -55,6 +61,8 @@ export class ProductDetailPage {
   private requestVersion = 0;
 
   constructor() {
+    this.wishlist.ensureLoaded();
+    this.cart.ensureLoaded();
     this.route.paramMap.pipe(takeUntilDestroyed()).subscribe((params) => {
       const version = ++this.requestVersion;
       const id = params.get('id');
@@ -66,7 +74,6 @@ export class ProductDetailPage {
       this.reviewError.set(false);
       this.activeTab.set('Description');
       this.quantity.set(1);
-      this.wishlistSelected.set(false);
       if (!id || !/^[1-9]\d*$/.test(id) || !Number.isSafeInteger(Number(id))) {
         this.state.set('invalid');
         return;
@@ -90,6 +97,20 @@ export class ProductDetailPage {
         error: () => { if (version === this.requestVersion) this.state.set('error'); },
       });
     });
+  }
+
+  readonly cartAtLimit = computed(() => {
+    const item = this.product();
+    return item ? (this.cart.items().find((row) => row.product_id === item.id)?.quantity ?? 0) >= 99 : false;
+  });
+
+  addToCart(): void {
+    const item = this.product();
+    if (!item || !this.cart.ready() || this.cartAtLimit()) return;
+    const source = (this.host.nativeElement as HTMLElement).querySelector<HTMLElement>('[data-cart-flight-source]');
+    const imageUrl = this.currentImage()?.image_url ?? item.image_url;
+    this.cart.add({ id: item.id, title: item.title, price: item.price, image_url: item.image_url }, this.quantity(),
+      () => flyToCart(source, imageUrl));
   }
 
   selectColor(color: string): void {
@@ -117,7 +138,5 @@ export class ProductDetailPage {
     return Object.entries(this.product()?.specifications ?? {}).filter((entry): entry is [string, string] => typeof entry[1] === 'string');
   }
 
-  formatPrice(price: number): string {
-    return `$${Number(price).toFixed(2)}`;
-  }
+  readonly formatPrice = formatPrice;
 }

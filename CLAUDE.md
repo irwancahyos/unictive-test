@@ -1,7 +1,7 @@
 # Unictive Project Guidelines
 
 ## Goal
-Build the ShopEase product catalog for a hiring assessment. For human-facing feature behavior and setup, use `README.md`, `docs/feature-status.md`, `docs/data-structure.md`, `docs/ui-spec.md`, `docs/development-tasks.md`, `docs/development-task-breakdown.md`, `docs/branching-strategy.md`, and `supabase/README.md`. Favor clear, maintainable, testable code. Never infer that simulated HTTP tests verify the live API, RLS, or Storage mapping.
+Build the ShopEase product catalog for a hiring assessment. For human-facing feature behavior and setup, use `README.md`, `docs/feature-status.md`, `docs/data-structure.md`, `docs/api-contract.md`, `docs/ui-spec.md`, `docs/development-tasks.md`, `docs/development-task-breakdown.md`, `docs/branching-strategy.md`, and `supabase/README.md`. Favor clear, maintainable, testable code. Never infer that simulated HTTP tests verify the live API, RLS, or Storage mapping.
 
 ## Git and task workflow
 - Keep `main` stable. The completed catalog work has been committed on `feat/shopease-catalog` and pushed only after explicit user authorization; do not infer authorization for further commits, pushes or PRs.
@@ -22,6 +22,6 @@ Build the ShopEase product catalog for a hiring assessment. For human-facing fea
 
 ## Open decisions and scope
 - Follow the UI reference and current documented behavior in `docs/ui-spec.md`; discuss new visual requirements before expanding the agreed scope.
-- Use the agreed Supabase Auth email/password endpoint and `public.products` REST API, accessed through Angular services and `HttpClient` without `supabase-js`. Keep the secret/service-role key, credentials, and tokens out of Git. Use `supabase/README.md` for SQL order and live RLS verification; never present an unverified live check as complete.
+- Use the agreed Supabase Auth email/password endpoint and `public.products` REST API, accessed through Angular services and `HttpClient` without `supabase-js`. Keep secret/service-role keys, private credentials, and tokens out of Git. The owner explicitly authorized publishing the assessment-only demo login `admin@gmail.com` / `admin123` in documentation; do not treat that exception as permission to expose other credentials. Use `supabase/README.md` for SQL order and live RLS verification; never present an unverified live check as complete.
 - The 1–30 looping exercise is a separate TypeScript task, not a website feature. Work on it only if requested.
 - Update the design and task documents when scope, APIs, or acceptance criteria change. Discuss new requirements before implementing features outside the agreed scope.

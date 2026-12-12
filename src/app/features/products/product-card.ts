@@ -1,8 +1,10 @@
-import { Component, input, signal } from '@angular/core';
+import { Component, inject, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Product } from './product.model';
 import { ProductRating } from '../../shared/components/product-rating/product-rating';
 import { LoadingImage } from '../../shared/components/loading-image/loading-image';
+import { WishlistService } from './wishlist.service';
+import { formatPrice } from '../../shared/format-price';
 
 @Component({
   selector: 'app-product-card',
@@ -12,13 +14,13 @@ import { LoadingImage } from '../../shared/components/loading-image/loading-imag
 })
 export class ProductCard {
   readonly product = input.required<Product>();
-  readonly selected = signal(false);
+  readonly wishlist = inject(WishlistService);
+
+  constructor() { this.wishlist.ensureLoaded(); }
 
   toggleFavorite(): void {
-    this.selected.update((selected) => !selected);
+    this.wishlist.toggle(this.product().id);
   }
 
-  formatPrice(price: number): string {
-    return `$${Number(price).toFixed(2)}`;
-  }
+  readonly formatPrice = formatPrice;
 }

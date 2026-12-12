@@ -26,6 +26,7 @@ describe('AllProductsPage', () => {
   });
 
   afterEach(() => {
+    http.match((req) => req.url.endsWith('/product_wishlist') && req.method === 'GET').forEach((request) => request.flush([]));
     http.verify();
     TestBed.inject(AuthService).logout();
   });
@@ -49,10 +50,28 @@ describe('AllProductsPage', () => {
     expect(root.textContent).toContain('Everyday Notebook');
     expect(root.querySelector('a[href="/home"]')).toBeNull();
     expect(root.textContent).not.toContain('Back to home');
-    const heart = root.querySelector<HTMLButtonElement>('button[aria-label="Add Everyday Notebook to favorites"]')!;
+    const heart = root.querySelector<HTMLButtonElement>('button[aria-label="Add Everyday Notebook to wishlist"]')!;
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_wishlist?select=product_id`).flush([]);
+    fixture.detectChanges();
     heart.click();
+    http.expectOne((req) => req.url.endsWith('/product_wishlist') && req.method === 'POST').flush(null);
     fixture.detectChanges();
     expect(heart.getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('shows one wishlist load error above the all-products grid and retries', () => {
+    const { fixture, root, request } = load();
+    request.flush([featured, unfeatured]);
+    fixture.detectChanges();
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_wishlist?select=product_id`)
+      .flush({}, { status: 503, statusText: 'Unavailable' });
+    fixture.detectChanges();
+    expect(root.querySelectorAll('[aria-label="Retry loading wishlist"]')).toHaveLength(1);
+    expect(root.querySelector('app-product-card [role="alert"]')).toBeNull();
+    root.querySelector<HTMLButtonElement>('[aria-label="Retry loading wishlist"]')!.click();
+    http.expectOne(`${supabaseConfig.url}/rest/v1/product_wishlist?select=product_id`).flush([]);
+    fixture.detectChanges();
+    expect(root.querySelector('[aria-label="Retry loading wishlist"]')).toBeNull();
   });
 
   it('explains an empty catalog', () => {

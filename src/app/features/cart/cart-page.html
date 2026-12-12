@@ -1,0 +1,58 @@
+<main class="mx-auto flex w-full max-w-7xl flex-1 flex-col px-5 py-8 md:px-8 md:py-12 lg:px-10">
+  <nav aria-label="Breadcrumb" class="mb-7 flex items-center gap-2 text-sm text-content-subtle">
+    <a routerLink="/home" class="hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">Home</a>
+    <span aria-hidden="true">›</span><span aria-current="page" class="text-content">Cart</span>
+  </nav>
+  <div class="mb-7 flex flex-wrap items-baseline gap-x-3 gap-y-1">
+    <h1 class="text-2xl font-semibold tracking-tight text-content md:text-3xl">Your cart</h1>
+    @if (cart.ready() && cart.totalQuantity() > 0) { <p class="text-sm text-content-subtle">{{ cart.totalQuantity() }} items</p> }
+  </div>
+
+  @if (cart.loading()) {
+    <div role="status" aria-label="Loading cart" class="flex flex-1 items-center justify-center pb-20"><img src="/image/shopease-loading.webp" alt="" class="h-24 w-24 animate-pulse object-contain motion-reduce:animate-none" /></div>
+  } @else if (cart.loadError()) {
+    <section class="rounded-xl border border-line bg-surface px-6 py-12 text-center">
+      <p role="alert" class="text-content-prominent">Unable to load cart.</p>
+      <button type="button" aria-label="Retry loading cart" (click)="cart.retry()" class="mt-4 rounded-md bg-primary px-5 py-2.5 font-semibold text-on-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Try again</button>
+    </section>
+  } @else if (cart.ready() && !cart.items().length) {
+    <section data-empty-cart class="flex flex-col items-center px-4 py-12 text-center sm:py-16">
+      <img src="/image/shopease-empty-cart.png" alt="" class="mb-5 h-24 w-24 object-contain sm:h-28 sm:w-28" />
+      <p data-empty-title class="text-xl font-semibold text-content sm:text-2xl">Your cart <span class="text-primary">is empty</span></p>
+      <p class="mt-2 text-sm text-content-muted">Explore the catalog to find something you like.</p>
+      <a routerLink="/product" class="mt-5 inline-block rounded-md bg-primary px-5 py-2.5 font-semibold text-on-color focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Browse products</a>
+    </section>
+  } @else if (cart.ready()) {
+    <div class="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_19rem]">
+      <section aria-label="Cart products" class="flex min-w-0 flex-col gap-4">
+        @for (row of cart.items(); track row.product_id) {
+          <article class="flex min-w-0 gap-4 rounded-xl border border-line bg-surface p-4 sm:gap-6 sm:p-6">
+            <a [routerLink]="['/products', row.product_id]" class="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-lg bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:h-28 sm:w-28" [attr.aria-label]="'View ' + row.products.title">
+              @if (row.products.image_url) { <app-loading-image [src]="row.products.image_url" [alt]="row.products.title" /> }
+              @else { <span class="px-2 text-center text-xs text-content-subtle">Image unavailable</span> }
+            </a>
+            <div class="min-w-0 flex-1">
+              <a [routerLink]="['/products', row.product_id]" class="font-semibold text-content hover:text-primary focus-visible:outline-2 focus-visible:outline-primary">{{ row.products.title }}</a>
+              <p class="mt-1 text-sm text-content-muted">{{ price(row.products.price) }} each</p>
+              <p class="mt-1 text-sm font-semibold text-primary">{{ price(row.products.price * row.quantity) }}</p>
+              <div class="mt-3 flex flex-wrap items-center gap-2">
+                <div class="flex items-center divide-x divide-line overflow-hidden rounded-md border border-line">
+                  <button type="button" [attr.aria-label]="'Decrease ' + row.products.title + ' quantity'" [disabled]="row.quantity <= 1 || cart.pendingIds().has(row.product_id)" (click)="cart.setQuantity(row.product_id, row.quantity - 1)" class="h-10 w-10 text-lg text-secondary disabled:cursor-not-allowed disabled:text-content-disabled focus-visible:outline-2 focus-visible:outline-primary">−</button>
+                  <output [attr.aria-label]="row.products.title + ' quantity'" class="flex h-10 min-w-10 items-center justify-center text-sm font-medium">{{ row.quantity }}</output>
+                  <button type="button" [attr.aria-label]="'Increase ' + row.products.title + ' quantity'" [disabled]="row.quantity >= 99 || cart.pendingIds().has(row.product_id)" (click)="cart.setQuantity(row.product_id, row.quantity + 1)" class="h-10 w-10 text-lg text-secondary disabled:cursor-not-allowed disabled:text-content-disabled focus-visible:outline-2 focus-visible:outline-primary">+</button>
+                </div>
+                <button type="button" [attr.aria-label]="'Remove ' + row.products.title" [disabled]="cart.pendingIds().has(row.product_id)" (click)="cart.remove(row.product_id)" class="min-h-10 cursor-pointer px-2 text-sm font-medium text-error underline disabled:cursor-not-allowed disabled:opacity-50 focus-visible:outline-2 focus-visible:outline-error">Remove</button>
+              </div>
+            </div>
+          </article>
+        }
+      </section>
+      <aside aria-label="Cart summary" class="rounded-xl border border-line bg-surface p-6">
+        <h2 class="text-lg font-semibold text-content">Order summary</h2>
+        <p class="mt-5 flex justify-between gap-4 border-t border-line pt-5 font-semibold text-content"><span>Subtotal</span><span>{{ price(cart.subtotal()) }}</span></p>
+        <p class="mt-3 text-sm leading-6 text-content-subtle">This cart saves products for later. Checkout is not available yet.</p>
+      </aside>
+    </div>
+  }
+  @if (cart.mutationError()) { <p role="alert" class="mt-5 text-sm text-error-strong">{{ cart.mutationError() }}</p> }
+</main>

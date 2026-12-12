@@ -18,7 +18,14 @@ Smaller, reviewable steps under the [major task estimates](development-tasks.md)
 | UNI-04 | Add details, specifications and read-only reviews tabs | API values shown; no fabricated rating or review; tab keyboard behavior tested |
 | UNI-07 | Apply demo/review, featured, image and variant scripts `002`–`006` in order | Confirm 15 intended demo keys, 15 root images and 60 additional files before link steps; inspect SQL output and RLS live |
 | UNI-08 | Add real photo colors/views and gallery fallback | Switching color/view changes only photos; unavailable media retains primary image without invented options |
-| UNI-08 | Add local heart, wishlist, quantity and disabled cart | State resets as documented; quantity stays 1–99; no backend writes or checkout implication |
+| UNI-08 | Keep detail quantity within bounds | Quantity stays 1–99; no inventory or purchase-by-color implication |
+| UNI-09 | Add account-owned wishlist schema and REST service | Apply `007`; RLS scopes SELECT/INSERT/DELETE to `auth.uid()`; test anonymous/cross-account denial live |
+| UNI-09 | Connect card hearts and detail wishlist to one state | Load once per session, await save confirmation, retry failed load, report failed save, reset on account change; automated tests and build |
+| UNI-10 | Add account-owned cart table and REST service | Apply `008`; check quantity 1–99, owner-scoped SELECT/INSERT/UPDATE/DELETE and anonymous/cross-account denial live; test pending and session change |
+| UNI-10 | Connect detail Add to Cart and protected `/cart` page | Header icon links to `/cart`; add selected quantity, display overlapping sum-of-units badge, edit/remove separate item cards, show supplied empty/loading artwork and retry failed reads; confirm server-success state and decorative flight only after successful add in tests |
+| UNI-10 | Keep mobile header sticky and ordered | Icon, compact search button, cart, hamburger when closed; icon and X when open; verify scroll/mobile/keyboard in browser |
+| UNI-11 | Add desktop/mobile product search overlay | Authenticated products list, title filtering, direct detail links, loading/empty/error/retry and keyboard dismissal; automated tests and desktop/phone visual checks |
+| UNI-12 | Handle unmatched URLs with a public 404 page | Show supplied artwork and Back to Home; test and inspect desktop/phone layout and signed-out guard redirect |
 | UNI-05–06 | Review responsive/keyboard behavior and final deliverables | Run tests/build; inspect desktop/mobile browser, capture screenshots, record warnings and unresolved live checks |
 
 ## Verification commands and evidence

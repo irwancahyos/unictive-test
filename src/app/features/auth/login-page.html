@@ -1,29 +1,29 @@
 <main class="flex min-h-0 flex-1 items-center justify-center px-6 py-5 md:px-4 md:py-8">
-  <section aria-labelledby="login-title" class="w-full max-w-[380px] py-8 md:max-w-[520px] md:rounded-2xl md:border md:border-slate-100 md:bg-white md:px-12 md:py-9 md:shadow-[0_18px_55px_-17px_rgba(23,42,77,0.17)]">
+  <section aria-labelledby="login-title" class="w-full max-w-[380px] py-8 md:max-w-[520px] md:rounded-2xl md:border md:border-line-soft md:bg-surface md:px-12 md:py-9 md:shadow-[0_18px_55px_-17px_rgba(23,42,77,0.17)]">
     <div class="mb-6 text-center">
-      <div class="mb-6 inline-flex items-center gap-2 text-lg font-bold tracking-tight text-slate-900">
+      <div class="mb-6 inline-flex items-center gap-2 text-lg font-bold tracking-tight text-content">
         <img src="/image/platform-icon.png" alt="" width="32" height="32" class="size-8 object-contain" />
-        <span><span class="text-blue-600">Shop</span>Ease</span>
+        <span><span class="text-primary">Shop</span>Ease</span>
       </div>
-      <h1 id="login-title" class="text-xl font-bold tracking-tight text-slate-900">Welcome Back!</h1>
-      <p class="mt-1 text-sm text-slate-500">Login to your account to continue</p>
+      <h1 id="login-title" class="text-xl font-bold tracking-tight text-content">Welcome Back!</h1>
+      <p class="mt-1 text-sm text-content-subtle">Login to your account to continue</p>
     </div>
 
     <form [formGroup]="form" (ngSubmit)="submit()" novalidate class="space-y-4">
       <app-form-field class="block" id="email" label="Email address" type="email" placeholder="Email address" autocomplete="email" [control]="form.controls.email" [error]="emailError" />
       <app-form-field class="block" id="password" label="Password" type="password" placeholder="Password" autocomplete="current-password" [control]="form.controls.password" [error]="passwordError" />
       <div class="flex items-center justify-between gap-3 text-xs sm:text-sm">
-        <label class="inline-flex cursor-pointer items-center gap-2 text-slate-700"><input type="checkbox" formControlName="remember" class="size-4 rounded border-slate-300 accent-blue-600" />Remember me</label>
-        <button type="button" disabled aria-label="Forgot password? (unavailable)" title="Not available yet" class="cursor-not-allowed text-blue-600 opacity-60">Forgot password?</button>
+        <label class="inline-flex cursor-pointer items-center gap-2 text-secondary"><input type="checkbox" formControlName="remember" class="size-4 rounded border-line-strong accent-primary" />Remember me</label>
+        <button type="button" disabled aria-label="Forgot password? (unavailable)" title="Not available yet" class="cursor-not-allowed text-primary opacity-60">Forgot password?</button>
       </div>
-      <button type="submit" [disabled]="pending()" class="mt-2 flex h-11 w-full items-center justify-center rounded-lg bg-blue-600 px-4 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 disabled:cursor-wait disabled:opacity-70 cursor-pointer">{{ pending() ? 'Signing in…' : 'Login' }}</button>
+      <button type="submit" [disabled]="pending()" class="mt-2 flex h-11 w-full items-center justify-center rounded-lg bg-primary px-4 text-sm font-semibold text-on-color shadow-sm transition-colors hover:bg-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-70 cursor-pointer">{{ pending() ? 'Signing in…' : 'Login' }}</button>
     </form>
 
-    <div class="my-6 flex items-center gap-3 text-xs text-slate-400"><span class="h-px flex-1 bg-slate-200"></span>or<span class="h-px flex-1 bg-slate-200"></span></div>
-    <button type="button" disabled title="Not available yet" class="flex h-11 w-full cursor-not-allowed items-center justify-center gap-3 rounded-sm border border-slate-200 bg-white px-4 text-sm font-semibold text-slate-400">
+    <div class="my-6 flex items-center gap-3 text-xs text-content-disabled"><span class="h-px flex-1 bg-surface-strong"></span>or<span class="h-px flex-1 bg-surface-strong"></span></div>
+    <button type="button" disabled title="Not available yet" class="flex h-11 w-full cursor-not-allowed items-center justify-center gap-3 rounded-sm border border-line bg-surface px-4 text-sm font-semibold text-content-disabled">
       <svg aria-hidden="true" viewBox="0 0 24 24" class="size-4"><path fill="#4285F4" d="M21.35 12.24c0-.68-.06-1.36-.18-2.02H12v3.83h5.24a4.48 4.48 0 0 1-1.94 2.94v2.45h3.14c1.83-1.69 2.91-4.17 2.91-7.2Z"/><path fill="#34A853" d="M12 21.7c2.62 0 4.83-.87 6.44-2.36l-3.14-2.45c-.87.59-1.98.94-3.3.94-2.54 0-4.69-1.71-5.46-4.01H3.31v2.53A9.72 9.72 0 0 0 12 21.7Z"/><path fill="#FBBC05" d="M6.54 13.82a5.83 5.83 0 0 1 0-3.64V7.65H3.31a9.72 9.72 0 0 0 0 8.7l3.23-2.53Z"/><path fill="#EA4335" d="M12 6.17c1.39 0 2.64.48 3.62 1.42l2.78-2.78A9.39 9.39 0 0 0 12 2.3a9.72 9.72 0 0 0-8.69 5.35l3.23 2.53c.77-2.3 2.92-4.01 5.46-4.01Z"/></svg>
       Login with Google
     </button>
-    <p class="mt-6 text-center text-xs text-slate-500">Don't have an account? <button type="button" disabled title="Not available yet" class="cursor-not-allowed font-semibold text-blue-600 opacity-60">Sign up</button></p>
+    <p class="mt-6 text-center text-xs text-content-subtle">Don't have an account? <button type="button" disabled title="Not available yet" class="cursor-not-allowed font-semibold text-primary opacity-60">Sign up</button></p>
   </section>
 </main>
