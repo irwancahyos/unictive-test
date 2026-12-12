@@ -1,0 +1,73 @@
+<header class="relative z-30 border-b border-slate-200 bg-white">
+  <div class="relative z-30 mx-auto flex h-[72px] max-w-7xl items-center justify-between gap-4 bg-white px-5 md:px-8 lg:px-10">
+    <a routerLink="/home" class="flex shrink-0 items-center gap-2 text-lg font-bold tracking-tight text-slate-900 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600" aria-label="ShopEase home">
+      <img src="/image/platform-icon.png" alt="" class="h-9 w-9 object-contain" />
+      <span><span class="text-blue-600">Shop</span>Ease</span>
+    </a>
+
+    <nav aria-label="Main navigation" class="hidden items-center gap-8 text-sm font-medium text-slate-800 md:flex">
+      <a routerLink="/home" [class.text-blue-600]="activeMenu() === 'home'" [attr.aria-current]="activeMenu() === 'home' ? 'page' : null" class="hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">Home</a>
+      <a routerLink="/product" [class.text-blue-600]="activeMenu() === 'products'" [attr.aria-current]="activeMenu() === 'products' ? 'page' : null" class="hover:text-blue-600 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-blue-600">Products</a>
+      <span class="cursor-not-allowed text-slate-400" aria-disabled="true">Categories</span>
+      <span class="cursor-not-allowed text-slate-400" aria-disabled="true">About Us</span>
+    </nav>
+
+    <div class="flex items-center gap-2 md:gap-4">
+      <span class="hidden cursor-not-allowed text-slate-400 sm:inline-flex" role="img" aria-label="Search unavailable">
+        <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg>
+      </span>
+      <span class="hidden cursor-not-allowed text-slate-400 sm:inline-flex" role="img" aria-label="Cart unavailable">
+        <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M2 3h2l2.2 12h12.5l2-9H5"/><circle cx="9" cy="20" r="1"/><circle cx="18" cy="20" r="1"/></svg>
+      </span>
+      <div class="relative hidden md:block">
+        <button type="button" aria-label="Profile" aria-controls="profile-menu" [attr.aria-expanded]="profileOpen()" (click)="profileOpen.set(!profileOpen())" class="inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-full text-slate-800 hover:bg-slate-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+          <svg aria-hidden="true" class="h-6 w-6" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="9" r="3"/><path d="M5.8 18.5a6.7 6.7 0 0 1 12.4 0"/></svg>
+        </button>
+        @if (profileOpen()) {
+          <div id="profile-menu" aria-label="Profile menu" class="absolute right-0 top-full z-40 mt-2 w-72 rounded-2xl border border-slate-200 bg-white p-3 shadow-xl shadow-slate-900/10">
+            <div data-account-identity class="flex min-w-0 items-center gap-3 border-b border-slate-200 px-3 pb-5 pt-3">
+              <span role="img" aria-label="Account avatar" class="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-blue-50 text-blue-600 ring-1 ring-blue-100">
+                <svg aria-hidden="true" class="h-8 w-8" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+              </span>
+              <div class="min-w-0">
+                <p class="text-base font-semibold text-slate-900">My account</p>
+                <p class="mt-1 truncate text-sm text-slate-500" [title]="accountEmail() ?? ''">{{ accountEmail() ?? 'Email unavailable' }}</p>
+              </div>
+            </div>
+            <button type="button" aria-label="Log out" (click)="requestLogout()" class="mt-1 flex w-full cursor-pointer items-center gap-2 rounded-lg px-3 py-2.5 text-left text-sm font-medium text-red-600 hover:bg-red-50 focus-visible:outline-2 focus-visible:outline-red-600">
+              <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"/></svg>
+              Log out
+            </button>
+          </div>
+        }
+      </div>
+      <button type="button" class="inline-flex h-11 w-11 items-center justify-center rounded-md text-slate-800 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 md:hidden" [attr.aria-expanded]="menuOpen()" aria-controls="mobile-navigation" aria-label="Toggle menu" (click)="menuOpen.set(!menuOpen())">
+        <svg data-icon="menu" aria-hidden="true" class="h-6 w-6" [class.hidden]="menuOpen()" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+        <svg data-icon="close" aria-hidden="true" class="h-6 w-6" [class.hidden]="!menuOpen()" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></svg>
+      </button>
+    </div>
+  </div>
+  <button type="button" aria-label="Close menu" (click)="menuOpen.set(false)" [attr.aria-hidden]="!menuOpen()" [attr.tabindex]="menuOpen() ? 0 : -1" class="fixed inset-x-0 bottom-0 top-[72px] z-10 bg-slate-950/40 transition-opacity duration-300 motion-reduce:duration-0 md:hidden" [class.opacity-0]="!menuOpen()" [class.pointer-events-none]="!menuOpen()"></button>
+  <nav id="mobile-navigation" aria-label="Mobile navigation" [attr.inert]="!menuOpen() ? '' : null" class="absolute inset-x-0 top-full z-20 flex max-h-[calc(100dvh-72px)] flex-col gap-1 overflow-y-auto border-t border-slate-200 bg-white px-5 py-3 text-sm font-medium shadow-lg transition-transform duration-300 ease-out motion-reduce:duration-0 md:hidden" [class.-translate-y-full]="!menuOpen()" [class.translate-y-0]="menuOpen()">
+      <div class="mb-2 border-b border-slate-200 px-3 pb-5 pt-3">
+        <p class="text-base font-semibold text-slate-900">My account</p>
+        <p class="mt-1 truncate text-sm font-normal text-slate-500" [title]="accountEmail() ?? ''">{{ accountEmail() ?? 'Email unavailable' }}</p>
+      </div>
+      <a routerLink="/home" (click)="menuOpen.set(false)" [class.text-blue-600]="activeMenu() === 'home'" [class.text-slate-900]="activeMenu() !== 'home'" [attr.aria-current]="activeMenu() === 'home' ? 'page' : null" class="rounded px-3 py-3 focus-visible:outline-2 focus-visible:outline-blue-600">Home</a>
+      <a routerLink="/product" (click)="menuOpen.set(false)" [class.text-blue-600]="activeMenu() === 'products'" [class.text-slate-900]="activeMenu() !== 'products'" [attr.aria-current]="activeMenu() === 'products' ? 'page' : null" class="rounded px-3 py-3 focus-visible:outline-2 focus-visible:outline-blue-600">Products</a>
+      <span class="px-3 py-3 text-slate-400" aria-disabled="true">Categories · Coming soon</span>
+      <span class="px-3 py-3 text-slate-400" aria-disabled="true">About Us · Coming soon</span>
+      <button type="button" aria-label="Log out" (click)="requestLogout()" class="mt-3 flex w-full items-center gap-2 border-t border-slate-200 px-3 py-4 text-left text-red-600 focus-visible:outline-2 focus-visible:outline-red-600">
+        <svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" viewBox="0 0 24 24"><path d="M9 4H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h4M15 16l4-4-4-4M19 12H9"/></svg>
+        Log out
+      </button>
+  </nav>
+  <dialog #logoutDialog aria-labelledby="logout-title" aria-describedby="logout-description" (click)="onDialogClick($event)" (cancel)="cancelLogout()" class="m-auto w-[calc(100%-2rem)] max-w-sm rounded-2xl border border-slate-200 bg-white p-6 text-slate-900 shadow-2xl backdrop:bg-slate-950/50">
+    <h2 id="logout-title" class="text-xl font-semibold">Log out?</h2>
+    <p id="logout-description" class="mt-2 text-sm leading-6 text-slate-600">Are you sure you want to log out?</p>
+    <div class="mt-7 flex justify-end gap-3">
+      <button type="button" aria-label="Cancel log out" (click)="cancelLogout()" autofocus class="cursor-pointer rounded-sm px-4 py-1.5 text-sm font-semibold text-slate-700 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Cancel</button>
+      <button type="button" aria-label="Confirm log out" (click)="logout()" class="cursor-pointer rounded-sm bg-red-600 px-4 py-1.5 text-sm font-semibold text-white hover:bg-red-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-red-600">Log out</button>
+    </div>
+  </dialog>
+</header>

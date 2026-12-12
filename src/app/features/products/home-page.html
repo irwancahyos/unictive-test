@@ -1,0 +1,54 @@
+<main class="mx-auto w-full max-w-7xl px-5 py-7 md:px-8 md:py-9 lg:px-10">
+  <section aria-label="Promotional banners" class="relative isolate overflow-hidden rounded-2xl bg-[#d2e0f1]">
+    <swiper-container #carousel init="false" class="block w-full" aria-label="Promotional banners" (swiperslidechange)="onSlideChange($event)">
+      @for (banner of banners; track banner.image; let index = $index) {
+        <swiper-slide [attr.data-slide]="index" [attr.aria-hidden]="currentSlide() !== index" [attr.inert]="currentSlide() !== index ? '' : null" class="block h-auto">
+          <div class="grid min-h-[390px] grid-cols-1 items-center gap-4 px-6 pb-16 pt-10 sm:min-h-[420px] sm:px-12 md:grid-cols-[minmax(0,0.9fr)_minmax(0,1.1fr)] md:grid-rows-[auto_auto] md:gap-x-4 md:gap-y-0 md:px-20 md:pb-14 lg:px-24">
+            <div class="z-10 max-w-md md:self-end">
+              <p class="text-sm font-medium text-slate-800 md:text-base">{{ banner.eyebrow }}</p>
+              <h1 class="mt-4 text-3xl font-bold leading-[1.13] tracking-tight text-slate-950 sm:text-4xl lg:text-[42px]">{{ banner.title }}</h1>
+              <p class="mt-4 max-w-sm text-sm leading-7 text-slate-700 md:text-base">{{ banner.description }}</p>
+            </div>
+            <div class="flex h-48 items-center justify-center sm:h-56 md:col-start-2 md:row-span-2 md:row-start-1 md:h-72 lg:h-[340px]">
+              <img [src]="banner.image" [alt]="banner.imageAlt" class="max-h-full w-full object-contain" />
+            </div>
+            <a href="#products" class="mx-auto mt-6 inline-block w-fit rounded-md bg-blue-600 px-6 py-3 text-sm font-semibold text-white shadow-sm hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 md:col-start-1 md:row-start-2 md:mx-0 md:mt-7 md:self-start">Shop Now</a>
+          </div>
+        </swiper-slide>
+      }
+    </swiper-container>
+    <button type="button" aria-label="Previous slide" (click)="moveSlide(-1)" class="absolute left-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 md:flex items-center justify-center rounded-full bg-white text-slate-800 shadow-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 sm:left-3"><svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7" /></svg></button>
+    <button type="button" aria-label="Next slide" (click)="moveSlide(1)" class="absolute right-2 top-1/2 z-20 hidden h-11 w-11 -translate-y-1/2 md:flex items-center justify-center rounded-full bg-white text-slate-800 shadow-sm hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-blue-600 sm:right-3"><svg aria-hidden="true" class="h-5 w-5" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7" /></svg></button>
+    <div class="absolute bottom-5 left-1/2 z-20 flex -translate-x-1/2 justify-center gap-2" aria-label="Choose promotional banner">
+      @for (banner of banners; track banner.image; let index = $index) {
+        <button type="button" [attr.aria-label]="'Go to slide ' + (index + 1)" [attr.aria-current]="currentSlide() === index ? 'true' : null" (click)="selectSlide(index)" class="h-2 rounded-full transition-all focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600" [class.w-5]="currentSlide() === index" [class.w-2]="currentSlide() !== index" [class.bg-blue-600]="currentSlide() === index" [class.bg-white]="currentSlide() !== index"></button>
+      }
+    </div>
+  </section>
+
+  <section id="products" aria-label="Products" class="py-9 md:py-12">
+    <div class="mb-5 flex items-center justify-between gap-4 md:mb-6">
+      <h2 class="text-xl font-semibold tracking-tight text-slate-900">Featured Products</h2>
+      <a routerLink="/product" class="shrink-0 rounded-sm text-sm font-semibold text-blue-600 hover:text-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">View All</a>
+    </div>
+    @if (loading()) {
+      <div role="status" aria-label="Loading products" class="flex items-center justify-center rounded-xl bg-slate-50 px-6 py-12"><img src="/image/shopease-loading.webp" alt="" class="h-14 w-14 animate-pulse object-contain motion-reduce:animate-none" /></div>
+    } @else if (error()) {
+      <div role="alert" class="rounded-xl border border-slate-200 bg-slate-50 px-6 py-12 text-center">
+        <p class="font-semibold">Unable to load products</p>
+        <p class="mt-2 text-sm text-slate-600">Check your connection or sign in again, then retry.</p>
+        <button type="button" aria-label="Retry loading products" (click)="load()" class="mt-6 rounded-md bg-blue-600 px-5 py-2.5 font-medium text-white hover:bg-blue-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">Try again</button>
+      </div>
+    } @else if (products().length === 0) {
+      <p class="rounded-xl bg-slate-50 px-6 py-12 text-center text-slate-600">No products available yet.</p>
+    } @else if (catalog().length === 0) {
+      <p class="rounded-xl bg-slate-50 px-6 py-12 text-center text-slate-600">No featured products available yet.</p>
+    } @else {
+      <div class="grid w-full grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-5 md:grid-cols-3 lg:grid-cols-4">
+        @for (product of catalog(); track product.id) {
+          <app-product-card [product]="product" />
+        }
+      </div>
+    }
+  </section>
+</main>
