@@ -20,6 +20,8 @@ This is a catalog demo, not a checkout app. Add to Cart saves a selected quantit
 
 ### Assessment demo login
 
+Link: https://unict.bchdims.workers.dev
+
 | Email | Password |
 | --- | --- |
 | `admin@gmail.com` | `admin123` |
