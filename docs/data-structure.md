@@ -10,14 +10,16 @@ Supabase Auth user (email/password)
          ▼
 public.products (one row per product)
     ├── public.product_reviews (zero or more reviews per product)
-    └── public.product_variant_images (zero or more color/view photos per product)
+    ├── public.product_variant_images (zero or more color/view photos per product)
+    ├── public.product_wishlist (zero or more saved users per product; owned by Auth user)
+    └── public.cart_items (zero or more account-owned quantity rows per product)
 
 Supabase Storage public bucket `unictive`
     ├── root: 15 primary demo photos → products.image_url
     └── several-variant/: 60 additional photos → product_variant_images.image_url
 ```
 
-There is no browser-writable cart, order, inventory, purchasable variant, or favorites table. `product_variant_images` contains **photo choices**, not stock-keeping variants. The promotional carousel uses local files in `public/image/`, not database rows.
+The account-owned `cart_items` table stores quantities but is not an order, inventory or purchasable variant table. The account-owned `product_wishlist` table backs both card hearts and detail wishlist. `product_variant_images` contains **photo choices**, not stock-keeping variants. The promotional carousel uses local files in `public/image/`, not database rows.
 
 ## `public.products`
 
@@ -50,9 +52,17 @@ Created and populated by `supabase/006_link_product_variant_images.sql` after th
 
 The importer reads files under `unictive/several-variant/` named `<product-slug>--<color>--<view>.webp`, checks for 60 files, maps known slugs to the 15 `demo_key` rows, and links each image. The existing `products.image_url` remains the primary catalog photo; the detail gallery includes it as the original view. The reported asset set has three original views per product in total (primary plus two additional photos) and two alternative colors with one photo each; the SQL validates filenames/count, **not** that exact per-color distribution. The UI renders whatever valid color/view rows the REST API returns and falls back to the primary image if media cannot be loaded.
 
+## `public.product_wishlist`
+
+Defined by `supabase/007_product_wishlist.sql` after `001`. `(user_id uuid, product_id bigint)` is the composite primary key: `user_id` references `auth.users(id)` and defaults to `auth.uid()` for authenticated inserts; `product_id` references `products(id)`. Both foreign keys cascade on deletion, and `created_at timestamptz` defaults to `now()`. Authenticated users may SELECT, INSERT and DELETE only their own rows under RLS; no UPDATE or anonymous grant is supplied. Live deployment and cross-account isolation have not been verified.
+
+## `public.cart_items`
+
+Defined by `supabase/008_cart_items.sql` after `001`. `(user_id uuid, product_id bigint)` is the composite primary key; both foreign keys cascade when the user or product is removed. `user_id` defaults to `auth.uid()`; `quantity integer` is constrained to 1–99 and `created_at timestamptz` defaults to `now()`. Authenticated SELECT/INSERT/UPDATE/DELETE are restricted to the owner's rows by RLS; no anonymous grant is supplied. The client reads related `products` fields for `/cart` and calculates a display-only subtotal. SQL application and cross-account isolation are not yet verified live.
+
 ## Authentication and access
 
-Angular `AuthService` sends email/password to the Supabase Auth REST endpoint. The app holds the returned access/refresh tokens in session storage by default, or local storage with Remember me; expiry clears the app session and automatic refresh is not implemented. The client sends the user access token with product, review, and photo requests through `HttpClient`. Route guards protect navigation, while the SQL scripts grant `SELECT` to authenticated users only and enable RLS for all three tables. They do not grant browser clients insert/update/delete. Public Storage images remain accessible to anyone with their URL, regardless of table read policies.
+Angular `AuthService` sends email/password to the Supabase Auth REST endpoint. The app holds the returned access/refresh tokens in session storage by default, or local storage with Remember me; expiry clears the app session and automatic refresh is not implemented. The client sends the user access token with product, review, photo, wishlist and cart requests through `HttpClient`. Route guards protect navigation. The three catalog tables remain authenticated read-only under RLS; the wishlist table grants owner-scoped SELECT, INSERT and DELETE; the cart table grants owner-scoped SELECT, INSERT, UPDATE and DELETE under RLS. No catalog table grants browser writes. Public Storage images remain accessible to anyone with their URL, regardless of table read policies.
 
 ## Request path
 
@@ -60,8 +70,11 @@ Angular `AuthService` sends email/password to the Supabase Auth REST endpoint. T
 | --- | --- | --- |
 | Home | `products` | Display only rows with `featured = true` |
 | `/product` | `products` | Display all returned rows |
+| Header search overlay | `products` | Fetch the authenticated list when opened; filter titles locally and link matching IDs to detail; no search API or search table |
 | `/products/:id` | `products` filtered by numeric `id` | Fetch directly; distinguish invalid, missing and error states |
 | Detail Reviews tab | `product_reviews` filtered by `product_id` | Read-only; show empty/error state |
 | Detail gallery | `product_variant_images` filtered by `product_id` | Group by `color_key`, choose `view_key` photos; primary image fallback |
+| Card hearts and detail wishlist | `product_wishlist` | Read owned product IDs; insert or delete an owned saved product |
+| Detail Add to Cart and protected `/cart` page | `cart_items` joined to `products` | Read owned rows; insert, update quantity or delete; subtotal is display-only |
 
 No generated JSON manifest supplies live product data to the frontend. See [Supabase setup](../supabase/README.md) before asserting the live data, permissions or image mappings are complete.
