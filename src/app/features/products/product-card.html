@@ -1,0 +1,21 @@
+<article class="min-w-0">
+  <div class="relative">
+    <a [routerLink]="['/products', product().id]" class="group block rounded-xl focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+      <div class="flex aspect-square items-center justify-center overflow-hidden rounded-xl bg-slate-100">
+        @if (product().image_url) {
+          <app-loading-image [src]="product().image_url!" [alt]="product().title" [lazy]="true" class="transition-transform duration-200 group-hover:scale-105 motion-reduce:transition-none" />
+        } @else {
+          <span class="text-center text-sm text-slate-500">Image unavailable</span>
+        }
+      </div>
+    </a>
+    <button type="button" (click)="toggleFavorite()" [attr.aria-label]="(selected() ? 'Remove ' : 'Add ') + product().title + (selected() ? ' from favorites' : ' to favorites')" [attr.aria-pressed]="selected()" class="absolute right-2 top-2 flex h-9 w-9 cursor-pointer items-center justify-center rounded-full bg-white shadow-sm hover:text-red-600 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600 sm:right-3 sm:top-3" [class.text-red-600]="selected()" [class.text-slate-700]="!selected()">
+      <svg aria-hidden="true" class="h-5 w-5" viewBox="0 0 24 24" [attr.fill]="selected() ? 'currentColor' : 'none'" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" /></svg>
+    </button>
+  </div>
+  <a [routerLink]="['/products', product().id]" class="group block rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-blue-600">
+    <h3 class="mt-3 truncate text-sm font-medium text-slate-900 group-hover:text-blue-600">{{ product().title }}</h3>
+    <p class="mt-1 text-sm font-semibold text-blue-600">{{ formatPrice(product().price) }}</p>
+  </a>
+  <app-product-rating [rating]="product().rating ?? null" [count]="product().review_count ?? 0" [compact]="true" />
+</article>
